@@ -1,6 +1,6 @@
 {
   "tasks": {
-    "check": "deno check src/app.ts src/main.ts tests/api_test.ts",
+    "check": "deno check src/app.ts src/main.ts src/preview.ts tests/api_test.ts tests/dataset_test.ts",
     "test": "deno test --allow-read tests/"
   }
 }

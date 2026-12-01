@@ -16,7 +16,7 @@ export function ObservationReplay({ ids, onSelect }: Props) {
   const play = () => {
     if (ws.current) { return; }
     const url = replayUrl(window.location.host, ids, history.current.length);
-    if (!url) { setStatus('Replay available only on the local 3400 preview'); return; }
+    if (!url) { setStatus('Replay requires a supported local preview (3400 or 3500)'); return; }
     try {
       const socket = new WebSocket(url);
       ws.current = socket; setRunning(true); setStatus('Connecting…');

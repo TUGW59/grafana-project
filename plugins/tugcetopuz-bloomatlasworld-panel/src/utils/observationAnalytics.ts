@@ -31,27 +31,54 @@ export function point(o: ObservationForAnalysis) {
   return { x: (o.longitude + 180) * (960 / 360), y: (90 - o.latitude) * (480 / 180) };
 }
 
-// Görüntü ölçeğine göre kümeler; kayıtları birleştirmez veya silmez.
-// Aynı koordinattaki kayıtlar en yüksek yakınlaştırmada bile listeden seçilebilir.
+// Izgara başlangıcından sonra komşu hücrelerde çakışabilecek markerları birleştir.
+// Koordinatları değiştirmez; aynı konumdaki kayıtlar listeden tek tek seçilebilir.
 export function groupObservations<T extends ObservationForAnalysis>(rows: readonly T[], zoom: number) {
-  const size = 32 / Math.max(1, Math.min(8, zoom));
+  const scale = Math.max(1, Math.min(8, zoom));
+  const size = 32 / scale;
   const bins = new Map<string, T[]>();
-  for (const row of rows) {
+  for (const row of [...rows].sort((a, b) => a.id.localeCompare(b.id))) {
     const p = point(row);
     const key = `${Math.floor(p.x / size)}:${Math.floor(p.y / size)}`;
     const group = bins.get(key) ?? [];
     group.push(row);
     bins.set(key, group);
   }
-  return Array.from(bins.entries()).map(([id, items]) => {
-    const points = items.map(point);
+  const makeGroup = (items: T[]) => {
+    const sorted = [...items].sort((a, b) => a.id.localeCompare(b.id));
+    const points = sorted.map(point);
     return {
-      id,
-      items: [...items].sort((a, b) => a.id.localeCompare(b.id)),
+      id: JSON.stringify(sorted.map(o => o.id)),
+      items: sorted,
       x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
       y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
     };
-  });
+  };
+  const groups = Array.from(bins.values()).map(makeGroup);
+  // Birleşmeden sonra merkez değişebildiği için en yakın çifti tekrar hesapla.
+  // 18 birimlik seçili dış halka dahil, 38 birim merkez aralığı bırak.
+  const minDistanceSquared = (38 / scale) ** 2;
+  while (groups.length > 1) {
+    let best = minDistanceSquared;
+    let first = -1;
+    let second = -1;
+    for (let i = 0; i < groups.length; i++) {
+      for (let j = i + 1; j < groups.length; j++) {
+        const distance = (groups[i].x - groups[j].x) ** 2 + (groups[i].y - groups[j].y) ** 2;
+        if (distance < best) {
+          best = distance;
+          first = i;
+          second = j;
+        }
+      }
+    }
+    if (first < 0) {
+      break;
+    }
+    groups[first] = makeGroup([...groups[first].items, ...groups[second].items]);
+    groups.splice(second, 1);
+  }
+  return groups;
 }
 
 export function summarizeObservations(rows: readonly ObservationForAnalysis[]) {

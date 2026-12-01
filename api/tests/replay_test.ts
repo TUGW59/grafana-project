@@ -13,3 +13,7 @@ Deno.test('replay rejects unknown, demo, duplicate and out of range selections',
 Deno.test('replay only accepts local review origin', () => {
   check(replayOrigin('http://127.0.0.1:3400') && replayOrigin('http://localhost:3400') && !replayOrigin(null) && !replayOrigin('http://localhost:3300') && !replayOrigin('https://evil.example'));
 });
+Deno.test('replay accepts the second local preview without accepting other origins', () => {
+  for (const origin of ['http://127.0.0.1:3500', 'http://localhost:3500']) { check(replayOrigin(origin)); }
+  for (const origin of ['http://evil.example:3500', 'http://localhost:35000', 'https://localhost:3500', 'http://127.0.0.1:18184']) { check(!replayOrigin(origin)); }
+});

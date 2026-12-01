@@ -4,7 +4,7 @@ services:
     image: denoland/deno:2.9.8
     user: "${BLOOMATLAS_UID:?UID gerekli}:${BLOOMATLAS_GID:?GID gerekli}"
     working_dir: /workspace
-    command: [run, --allow-read=/private/preview.json, --allow-net=0.0.0.0:8000, api/src/preview.ts, /private/preview.json]
+    command: [run, "--allow-read=/private/preview.json,/workspace/data/story", --allow-net=0.0.0.0:8000, api/src/preview.ts, /private/preview.json]
     environment:
       DENO_DIR: /tmp/deno
     volumes:

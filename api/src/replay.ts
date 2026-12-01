@@ -14,7 +14,8 @@ export function replaySelection(url: URL, observations: Observation[]): { ids: s
   return { ids: rows.map(o => o.id), offset };
 }
 export function replayOrigin(origin: string | null): boolean {
-  return origin === 'http://127.0.0.1:3400' || origin === 'http://localhost:3400';
+  return origin === 'http://127.0.0.1:3400' || origin === 'http://localhost:3400' ||
+    origin === 'http://127.0.0.1:3500' || origin === 'http://localhost:3500';
 }
 export function serveReplay(request: Request, observations: Observation[]): Response {
   if (request.method !== 'GET' || !replayOrigin(request.headers.get('origin'))) { return new Response('Forbidden', { status: 403 }); }

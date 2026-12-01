@@ -1,7 +1,9 @@
-// İstemci yalnız yerel 3400 önizlemesinde ve mevcut filtre kimlikleriyle bağlantı açar.
+// İstemci yalnız izinli yerel önizleme port çiftlerine ve mevcut filtre kimliklerine bağlanır.
 export function replayUrl(host: string, ids: string[], offset: number): string | undefined {
-  if (!['127.0.0.1:3400', 'localhost:3400'].includes(host) || !ids.length || ids.length > 200 || new Set(ids).size !== ids.length || !Number.isInteger(offset) || offset < 0 || offset > ids.length) { return undefined; }
-  const url = new URL(`ws://${host.split(':')[0]}:18183/v1/replay`);
+  const match = /^(127\.0\.0\.1|localhost):(3400|3500)$/.exec(host);
+  if (!match || !ids.length || ids.length > 200 || new Set(ids).size !== ids.length || !Number.isInteger(offset) || offset < 0 || offset > ids.length) { return undefined; }
+  const apiPort = match[2] === '3400' ? 18183 : 18184;
+  const url = new URL(`ws://${match[1]}:${apiPort}/v1/replay`);
   ids.forEach(id => url.searchParams.append('id', id));
   url.searchParams.set('offset', String(offset));
   return url.toString();

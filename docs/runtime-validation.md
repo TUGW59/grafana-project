@@ -1,0 +1,7 @@
+# Runtime acceptance (P7.3)
+
+The root Compose profile requires a validated **private candidate** package, explicit host UID/GID and a local admin password. It does not publish data. Default ports remain Grafana 3400 and API 18183. For a parallel test instance set `BLOOMATLAS_GRAFANA_PORT=3500` and `BLOOMATLAS_API_PORT=18184` and a separate Compose project name. The World replay client and server permit both loopback port pairs. The previous direct server smoke for 3500 is not browser acceptance.
+
+The one-shot `provisioning` service copies public YAML and dashboard JSON into dedicated readable volumes before Grafana starts. It changes neither the private dataset nor any older Compose project's volumes. If public provisioning files change, recreate this service before restarting this project's Grafana; plain `up` can reuse the old volume contents. A true clean install against the private package and the 3500 UI remains to be run on WSL.
+
+The API healthcheck must succeed before Grafana starts. CI runs the actual Deno preview process with a temporary, entirely synthetic test-only fixture and checks HTTP routes and replay. No private package or real scientific record is used in CI. Grafana/Infinity checks run locally against the real private candidate package, separate from the existing environment. Browser acceptance and data publication review remain separate. Never stage the local package, report, or credentials.

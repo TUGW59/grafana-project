@@ -11,3 +11,9 @@ data/cache/
 .env
 .env.*
 !.env.example
+
+# Private candidate data (never stage these paths)
+/data/bloomatlas.json
+/data/story/*.candidate.json
+/data/local/
+/bloomatlas-dataset/
