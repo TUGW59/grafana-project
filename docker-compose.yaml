@@ -1,4 +1,23 @@
 services:
+  provisioning:
+    image: grafana/grafana-enterprise:13.2.4-ubuntu
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cp -R /source/provisioning/. /target/provisioning/
+        cp -R /source/dashboards/. /target/dashboards/
+        chmod -R a+rX /target/provisioning /target/dashboards
+        test -r /target/provisioning/datasources/infinity.yaml
+        test -r /target/provisioning/dashboards/bloomatlas.yaml
+        test -r /target/dashboards/world-explorer.json
+        test -r /target/dashboards/flower-story.json
+    volumes:
+      - ./provisioning:/source/provisioning:ro
+      - ./dashboards:/source/dashboards:ro
+      - provisioning_data:/target/provisioning
+      - dashboards_data:/target/dashboards
+
   plugins:
     image: node:24
     working_dir: /build
@@ -23,37 +42,52 @@ services:
   api:
     image: denoland/deno:2.9.8
     working_dir: /workspace
+    user: "${BLOOMATLAS_UID:?Set BLOOMATLAS_UID}:${BLOOMATLAS_GID:?Set BLOOMATLAS_GID}"
+    environment:
+      DENO_DIR: /tmp/deno
     volumes:
       - ./:/workspace:ro
+      - ${BLOOMATLAS_DATASET_DIR:?Provide a private dataset package}:/private/dataset:ro
     command:
       - run
-      - --allow-read=/workspace
+      - --allow-read=/private/dataset
       - --allow-net=0.0.0.0:8000
       - api/src/preview.ts
-      - /workspace/data/bloomatlas.json
+      - --dataset-dir
+      - /private/dataset
     ports:
-      - "127.0.0.1:18183:8000"
+      - "127.0.0.1:${BLOOMATLAS_API_PORT:-18183}:8000"
+    healthcheck:
+      test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:8000/health'); if (!r.ok || (await r.json()).status !== 'ok') Deno.exit(1)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 5s
 
   grafana:
     image: grafana/grafana-enterprise:13.2.4-ubuntu
     depends_on:
+      provisioning:
+        condition: service_completed_successfully
       plugins:
         condition: service_completed_successfully
       api:
-        condition: service_started
+        condition: service_healthy
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: "${BLOOMATLAS_ADMIN_PASSWORD:?Set a local admin password}"
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: tugcetopuz-bloomatlasworld-panel,samirapordugan-bloomatlasstory-panel
       GF_PLUGINS_PREINSTALL_SYNC: yesoreyeram-infinity-datasource@3.8.0
     volumes:
       - grafana_plugins:/var/lib/grafana/plugins
-      - ./provisioning:/etc/grafana/provisioning:ro
-      - ./dashboards:/var/lib/grafana/dashboards:ro
+      - provisioning_data:/etc/grafana/provisioning:ro
+      - dashboards_data:/var/lib/grafana/dashboards:ro
     ports:
-      - "127.0.0.1:3400:3000"
+      - "127.0.0.1:${BLOOMATLAS_GRAFANA_PORT:-3400}:3000"
 
 volumes:
   grafana_plugins:
+  provisioning_data:
+  dashboards_data:

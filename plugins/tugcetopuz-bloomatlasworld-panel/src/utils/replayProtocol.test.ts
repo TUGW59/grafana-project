@@ -8,6 +8,15 @@ describe('Observation replay protocol', () => {
     expect(url.searchParams.get('offset')).toBe('1');
     expect(replayUrl('example.com', ids, 0)).toBeUndefined();
   });
+  it('maps only the two supported loopback port pairs', () => {
+    for (const hostname of ['127.0.0.1', 'localhost']) {
+      expect(new URL(replayUrl(`${hostname}:3400`, ids, 0)!).origin).toBe(`ws://${hostname}:18183`);
+      expect(new URL(replayUrl(`${hostname}:3500`, ids, 0)!).origin).toBe(`ws://${hostname}:18184`);
+    }
+    for (const host of ['localhost:3300', 'example.com:3500', '127.0.0.1.evil.example:3500', 'localhost:35000']) {
+      expect(replayUrl(host, ids, 0)).toBeUndefined();
+    }
+  });
   it('rejects duplicate IDs and invalid resume offsets', () => {
     expect(replayUrl('localhost:3400', ['a', 'a'], 0)).toBeUndefined();
     expect(replayUrl('localhost:3400', ids, 3)).toBeUndefined();

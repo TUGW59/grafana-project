@@ -3,15 +3,20 @@ import base64, hashlib, json, os, socket, struct, sys
 from urllib.parse import urlencode
 
 snapshot = json.load(open(sys.argv[1], encoding='utf-8'))
+port = int(sys.argv[2]) if len(sys.argv) > 2 else 18183
+grafana_port = int(sys.argv[3]) if len(sys.argv) > 3 else 3400
+assert grafana_port in (3400, 3500)
+preview_origin = f"http://127.0.0.1:{grafana_port}"
+assert 1 <= port <= 65535
 ids = [o['id'] for o in sorted(snapshot['observations'], key=lambda o: (o['observedAt'] or '', o['id']))]
 assert ids and len(ids) <= 200
 
-def connect(selected, offset=0, origin='http://127.0.0.1:3400', status=101):
-    sock = socket.create_connection(('127.0.0.1', 18183), timeout=8)
+def connect(selected, offset=0, origin=preview_origin, status=101):
+    sock = socket.create_connection(('127.0.0.1', port), timeout=8)
     try:
         key = base64.b64encode(os.urandom(16)).decode()
         query = urlencode([('id', i) for i in selected] + [('offset', offset)])
-        sock.sendall((f'GET /v1/replay?{query} HTTP/1.1\r\nHost: 127.0.0.1:18183\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\nOrigin: {origin}\r\n\r\n').encode())
+        sock.sendall((f'GET /v1/replay?{query} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\nOrigin: {origin}\r\n\r\n').encode())
         f = sock.makefile('rb')
         line = f.readline().decode(); assert int(line.split()[1]) == status, line
         headers = {}
@@ -48,6 +53,6 @@ verify(list(reversed(ids)), ids)
 print(f'[OK] WebSocket historical replay: {len(ids)} unique ordered events + complete')
 verify(ids[:2], ids[:2], 1)
 print('[OK] Filtered selection and resume offset')
-for selected, origin, status in [(ids[:1], 'http://localhost:3300', 403), (['unknown-test-id'], 'http://localhost:3400', 400)]:
+for selected, origin, status in [(ids[:1], 'http://localhost:3300', 403), (['unknown-test-id'], preview_origin, 400)]:
     sock, f = connect(selected, origin=origin, status=status); f.close(); sock.close()
 print('[OK] Invalid origin and unknown ID rejected')

@@ -1,21 +1,26 @@
 import { createApp } from './app.ts';
 import { serveReplay } from './replay.ts';
-import { storyResponse, validateStoryDataset } from './stories.ts';
-import { galleryResponse, validateGallery } from './gallery.ts';
-import gallerySeed from '../../data/story/gallery.candidate.json' with { type: 'json' };
-import storySeed from '../../data/story/name-origins.candidate.json' with { type: 'json' };
-import { type BloomAtlasSnapshot, validateSnapshot } from '../../packages/contracts/mod.ts';
+import { storyResponse } from './stories.ts';
+import { galleryResponse } from './gallery.ts';
+import { loadDataset, validatePreviewInputs } from './dataset.ts';
 
-// Bu giriş noktası yalnız yerel aday önizleme ortamına aittir.
-const path = Deno.args[0];
-if (!path) { throw new Error('Aday snapshot yolu gerekli'); }
-const snapshot = JSON.parse(await Deno.readTextFile(path)) as BloomAtlasSnapshot;
-const errors = validateSnapshot(snapshot);
-if (errors.length || snapshot.manifest.mode !== 'verified' || !snapshot.manifest.dataVersion.includes('candidate') || !snapshot.observations.length) {
-  throw new Error(`Geçersiz aday snapshot: ${errors.join('; ')}`);
+// Yeni paket açıkça seçilir; eksik veri durumunda demo veya eski girdiye dönülmez.
+const args = Deno.args;
+const packaged = args[0] === '--dataset-dir';
+const checkOnly = packaged && args[2] === '--check';
+if (packaged ? (!args[1]?.startsWith('/') || args[1] === '/' || args.length !== (checkOnly ? 3 : 2)) : (args.length !== 1 || args[0].startsWith('-'))) {
+  throw new Error('Usage: preview.ts --dataset-dir /absolute/private/dataset [--check]');
 }
-const stories = validateStoryDataset(storySeed, snapshot.species);
-const gallery = validateGallery(gallerySeed, snapshot.species);
+const readJson = async (path: string | URL) => JSON.parse(await Deno.readTextFile(path));
+const loaded = packaged
+  ? await loadDataset(name => Deno.readFile(`${args[1].replace(/\/+$/, '')}/${name}`))
+  // Tarihsel review profili için açık eski argüman; statik JSON importu yok.
+  : validatePreviewInputs(await readJson(args[0]), await readJson(new URL('../../data/story/name-origins.candidate.json', import.meta.url)), await readJson(new URL('../../data/story/gallery.candidate.json', import.meta.url)));
+const { snapshot, stories, gallery } = loaded;
+if (checkOnly) {
+  console.log(JSON.stringify({status:'candidate_not_publication_approved', species:snapshot.species.length, observations:snapshot.observations.length, stories:stories.items.length, gallery:gallery.items.length}));
+  Deno.exit(0);
+}
 const app = createApp(snapshot);
 const values = (items: Array<string | null>) => [...new Set(items.filter((x): x is string => !!x))].sort();
 const filters = [

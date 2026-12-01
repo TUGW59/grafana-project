@@ -47,12 +47,7 @@ const s = {
     & section[aria-label="Observation replay"] button:first-of-type {background:#315f45;color:white;}
     & section[aria-label="Observation replay"] button:not(:first-of-type) {background:#fffdf7;color:#244d38;}
     & section[aria-label="Observation replay"] button:disabled {background:#e8eae1;color:#526052;}
-    & [data-ba-map-legend] {display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;color:#476655;margin:8px 0 0;}
-    & [data-ba-map-legend] span {display:inline-flex;gap:5px;align-items:center;}
-    & [data-ba-map-legend] i {width:10px;height:10px;display:inline-block;border-radius:50%;}
-    & [data-ba-map-legend] [data-kind="single"] {background:#be8553;}
-    & [data-ba-map-legend] [data-kind="cluster"] {background:#315f45;}
-    & [data-ba-map-legend] [data-kind="selected"] {border:2px solid #81552b;background:transparent;}
+
 
 
   `,
@@ -119,11 +114,11 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
       {showInsights && <button type="button" className={s.viewButton} aria-pressed={view === 'insights'} onClick={() => setRequestedView('insights')}>Insights</button>}
       {showComparison && <button type="button" className={s.viewButton} aria-pressed={view === 'compare'} onClick={() => setRequestedView('compare')}>Compare</button>}
     </nav>
-    {loading ? <p role="status">Loading observations…</p> : failed || !ready ? <p role="alert">Candidate datasource unavailable. Check Grafana query inspector.</p> : !selected ? <p role="status">No observations match these filters. Reset filters to explore again.</p> : <>
+    {loading ? <p role="status">Loading observations…</p> : failed || !ready ? <p role="alert">Candidate datasource unavailable. Check Grafana query inspector.</p> : !selected ? <p role="status">No observations match these filters. Change continent, biome, month or species, or use Reset filters to explore again.</p> : <>
       <div className={s.explore} style={{ display: view === 'explore' ? 'grid' : 'none' }}>
-      {view === 'explore' && <ObservationReplay key={JSON.stringify(observations.map(o => o.id).sort())} ids={observations.map(o => o.id)} onSelect={setSelectedId} />}
+      {view === 'explore' && <ObservationReplay key={JSON.stringify([filters, observations.map(o => o.id).sort()])} ids={observations.map(o => o.id)} onSelect={setSelectedId} />}
       <div className={s.mapLayout} style={{ gridTemplateColumns: wide ? 'minmax(0, 1.65fr) minmax(0, 1fr)' : 'minmax(0, 1fr)' }}>
-        <section className={s.card}><h2 style={{ fontFamily: 'Georgia', marginTop: 0 }}>Observation map</h2><ObservationMap observations={observations} selectedId={selected.id} scientific={scientific} onSelect={setSelectedId} /><div data-ba-map-legend="true"><span><i data-kind="single" /> Single observation</span><span><i data-kind="cluster" /> Cluster</span><span><i data-kind="selected" /> Selected observation</span></div></section>
+        <section className={s.card}><h2 style={{ fontFamily: 'Georgia', marginTop: 0 }}>Observation map</h2><ObservationMap observations={observations} selectedId={selected.id} scientific={scientific} onSelect={setSelectedId} /></section>
         <section className={s.card}><h2 style={{fontFamily:'Georgia',marginTop:0}}>Observation Trail</h2><div className={s.trail}>{trail.map(o => <button key={o.id} className={s.trailItem} aria-pressed={o.id===selected.id} onClick={() => setSelectedId(o.id)}><div style={{flex:'0 0 54px'}}><Photo key={o.id} url={o.photoUrl} name={scientific(o.speciesId)} thumbnail/></div><span><i>{scientific(o.speciesId)}</i><br/><small>{o.country||'Unknown country'} · {o.observedAt||'Unknown date'}</small><br/><small>{o.photoAttribution||'Attribution unavailable'}</small></span></button>)}</div><p style={{fontSize:12}}>Selected observation first · all matching records, newest first.</p></section>
       </div>
       <section className={s.card}><p style={{fontSize:11,letterSpacing:2,marginTop:0,color:'#476655',fontWeight:600}}>SPECIMEN STAGE</p><div className={s.stage} style={{ gridTemplateColumns: wide ? 'minmax(0, 400px) minmax(0, 1fr)' : 'minmax(0, 1fr)' }}><div style={{ maxWidth: 400, minWidth: 0 }}><Photo key={selected.id} url={selected.photoUrl} name={scientific(selected.speciesId)}/><small>{selected.photoAttribution||'Attribution unavailable'} · {selected.photoLicense||'License unavailable'}</small></div><div><h2 className={s.title} style={{fontStyle:'italic'}}>{scientific(selected.speciesId)}</h2><p>{str(taxon?.commonName)} · {str(taxon?.family)||'Family unavailable'}</p><p>Country: {selected.country||'Unknown'} · Continent: {selected.continent||'Unknown'}</p><p>Biome: {selected.biome||'Unresolved'}<br/>Ecoregion: {selected.ecoregion||'Unresolved'}</p><p>Observed: {selected.observedAt||'Unknown'} · Observer: {selected.observer||'Unknown'}<br/>Observation license: {selected.observationLicense||'Unknown'}</p><p style={{fontSize:12}}>Observation date is not flowering evidence. Exact license versions remain under review.</p><div style={{display:'flex',gap:12,flexWrap:'wrap'}}><a className={s.link} href={selected.sourceUrl} target="_blank" rel="noreferrer">Observation source ↗</a>{selected.photoSourceUrl&&<a className={s.link} href={selected.photoSourceUrl} target="_blank" rel="noreferrer">Photo source ↗</a>}{sourceLink(taxon?.taxonomyUrl,'taxonomy')&&<a className={s.link} href={sourceLink(taxon?.taxonomyUrl,'taxonomy')} target="_blank" rel="noreferrer">Kew taxonomy ↗</a>}</div><div data-ba-story-card="true">

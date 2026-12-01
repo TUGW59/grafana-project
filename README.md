@@ -49,22 +49,34 @@ flowchart LR
 
 Requirements: Docker Desktop (on Windows with WSL 2) and an internet connection for the first run.
 
+The source bundle handed off for P8 contains the current working tree; GitHub `main` alone does not contain these local changes. In the release worktree, validate the private package before starting. The package stays outside the repository.
+
 ```bash
-git clone https://github.com/TUGW59/grafana-project.git
-cd grafana-project
+# Use the updated handoff source/ tree (or the release worktree after applying the P8 package).
+cd /absolute/path/to/bloomatlas-release-worktree
+# A separately provisioned, validated local candidate dataset is required.
+export BLOOMATLAS_DATASET_DIR=/absolute/private/dataset-directory
+deno run --allow-read="$BLOOMATLAS_DATASET_DIR" api/src/preview.ts --dataset-dir "$BLOOMATLAS_DATASET_DIR" --check
+export BLOOMATLAS_UID=$(id -u) BLOOMATLAS_GID=$(id -g)
+read -rs -p "Local Grafana admin password: " BLOOMATLAS_ADMIN_PASSWORD; echo
+export BLOOMATLAS_ADMIN_PASSWORD
 docker compose up
 ```
 
+The three candidate collections are intentionally not in the public repository. See [dataset package](docs/dataset-package.md). A fully distributed, publication-reviewed dataset and runtime acceptance are pending. Do not run this alongside another instance using the same ports.
+
 The first run builds both plugins and downloads Grafana, which takes a few minutes. When Grafana is ready, open:
+
+The root Compose profile copies the public provisioning and dashboard files into isolated readable volumes before Grafana starts. When modifying those public files later, recreate only the target project's provisioning service (`docker compose up -d --force-recreate provisioning`) and restart its Grafana service. Never remove volumes to fix permissions.
 
 - World Explorer: http://localhost:3400/d/bloomatlas-world-preview
 - Flower Story: http://localhost:3400/d/bloomatlas-story-preview
 
-Dashboards open without logging in. To edit panels, sign in as `admin` / `admin`.
+Dashboards open without logging in. To edit panels, sign in as `admin` with the local password you supplied.
 
-Stop with `Ctrl+C`, then `docker compose down`.
+Stop with `Ctrl+C`, then `docker compose down` (while the environment variables remain set). Unset the local password afterwards.
 
-Ports 3400 (Grafana) and 18183 (API) must be free. The WebSocket replay only works on these ports.
+Ports 3400 (Grafana) and 18183 (API) must be free by default. For an isolated instance, set `BLOOMATLAS_GRAFANA_PORT=3500` and `BLOOMATLAS_API_PORT=18184` with a separate Compose project name. Replay supports both loopback port pairs; a browser acceptance on 3500 is still required. See [runtime validation](docs/runtime-validation.md).
 
 ## How to use
 
@@ -104,7 +116,7 @@ Notes:
 | Panel operations | World: filters, hover, click, zoom, pan, focus, insights, comparison, panel options. Story: panel options (show sources, mock mode), responsive layout, gallery switching, links between the two panels | `plugins/*/src/components/` |
 | AI | Bloom Oracle: weighted nearest-neighbor similarity over family, growth form, climate and native regions, with an explanation for every result and a benchmark against a simple baseline | `plugins/samirapordugan-bloomatlasstory-panel/src/utils/bloomOracle.ts`, `oracleBenchmark.ts`, `docs/ai-evaluation.md` |
 | WebSocket | **Replay** of recorded observations, not live data. The API sends one observation every 400 ms; the map highlights it | `api/src/replay.ts`, `plugins/tugcetopuz-bloomatlasworld-panel/src/components/ObservationReplay.tsx` |
-| Tests | Unit tests for both plugins, the API, the contracts and the data scripts, run by GitHub Actions on every pull request | `.github/workflows/ci.yml` |
+| Tests | Unit tests for both plugins, the API, the contracts and the data scripts; configured for GitHub Actions on pull requests. This handoff has no new remote CI result | `.github/workflows/ci.yml` |
 | GitHub | Public repository with pull requests | https://github.com/TUGW59/grafana-project |
 | Documentation | This README | `README.md` |
 | Good code | TypeScript types, separate adapters, components and utils, shared contracts, lint and typecheck in CI | whole repository |

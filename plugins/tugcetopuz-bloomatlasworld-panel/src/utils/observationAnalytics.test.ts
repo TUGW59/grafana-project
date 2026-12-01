@@ -1,4 +1,4 @@
-import { groupObservations, summarizeObservations, viewport } from './observationAnalytics';
+import { groupObservations, summarizeObservations, viewport, point } from './observationAnalytics';
 
 const a = { id: 'a', speciesId: 'rose', latitude: 46, longitude: 1, country: 'France', continent: 'Europe', biome: 'Forest', observedAt: '2026-11-01' };
 const b = { ...a, id: 'b', country: '', continent: '', biome: '', observedAt: '2026-02-30' };
@@ -33,6 +33,31 @@ describe('Observation analytics', () => {
     const near = { ...a, id: 'near', longitude: 4 };
     expect(groupObservations([a, near], 1)).toHaveLength(1);
     expect(groupObservations([a, near], 8)).toHaveLength(2);
+  });
+  it('merges colliding markers across adjacent grid cells without moving records', () => {
+    const left = { ...a, id: 'left', longitude: 31.9 * 360 / 960 - 180 };
+    const right = { ...a, id: 'right', longitude: 32.1 * 360 / 960 - 180 };
+    const groups = groupObservations([left, right], 1);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].items).toEqual([left, right]);
+    expect(groups[0].x).toBeCloseTo((point(left).x + point(right).x) / 2);
+    expect(left.longitude).toBe(31.9 * 360 / 960 - 180);
+  });
+  it('keeps grouping deterministic and visible marker centers separated', () => {
+    const rows = Array.from({ length: 33 }, (_, i) => ({ ...a, id: `id-${i}`, longitude: -12 + i * 1.6, latitude: 46 + i % 5 }));
+    for (const zoom of [1, 2, 4, 8]) {
+      const groups = groupObservations(rows, zoom);
+      expect(groupObservations([...rows].reverse(), zoom)).toEqual(groups);
+      expect(groups.flatMap(g => g.items.map(o => o.id)).sort()).toEqual(rows.map(o => o.id).sort());
+      for (let i = 0; i < groups.length; i++) {
+        for (let j = i + 1; j < groups.length; j++) {
+          expect(Math.hypot(groups[i].x - groups[j].x, groups[i].y - groups[j].y)).toBeGreaterThanOrEqual(38 / zoom - 1e-8);
+        }
+      }
+    }
+  });
+  it('returns no groups for an empty filter result', () => {
+    expect(groupObservations([], 1)).toEqual([]);
   });
   it('clamps zoom and pan to world bounds', () => {
     expect(viewport(-100, 1000, 0)).toEqual({ x: 480, y: 240, zoom: 1 });
