@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "datasource",
+  "name": "BloomAtlas Data (Lab)",
+  "id": "tugcetopuz-bloomatlasdata-datasource",
+  "metrics": true,
+  "info": {
+    "description": "Isolated read-only BloomAtlas API datasource lab.",
+    "author": {
+      "name": "Tuğçe Topuz"
+    },
+    "keywords": [
+      "bloomatlas",
+      "datasource",
+      "lab"
+    ],
+    "links": [],
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=13.2.0",
+    "plugins": []
+  },
+  "routes": [
+    {
+      "path": "bloomatlas",
+      "url": "http://api:8000",
+      "method": "GET",
+      "reqSignedIn": true
+    }
+  ]
+}
