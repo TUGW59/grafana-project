@@ -27,10 +27,9 @@ python3 scripts/etl/review_decisions.py --dataset /private/candidate --ledger /p
 ```
 
 The release gate requires explicit expected `--scope`, exact hashes, a dated
-owner decision and complete ACCEPT inventory. Structural validation does not
-establish factual truth or legal permission. **CATS and public distribution
-remain hard HOLD** until separate static Story/Oracle, provider terms, privacy,
-full attribution and runtime release-evidence checks are designed and verified.
+owner decision and complete ACCEPT inventory. The current package remains
+on HOLD pending human review. CATS and public distribution each require
+their own Story/Oracle, provider terms, privacy and attribution receipts.
 `local_review` is not permission for distribution. Neither tool alters the
 candidate UI label or publishes anything. Keep all evidence private. Before
 any final runtime deployment, test both dashboards, A–E frames, map selection,
@@ -90,3 +89,34 @@ blockers. The owner decision binds these files by SHA-256 in
 `evidenceSHA256` and declares any blockers. The gate reports verification
 for the requested scope and leaves the candidate package untouched. Running
 the gate does not export a package, publish material, or submit work.
+
+### Review a group
+
+Start with the generated `review.html`. Individual exceptions and name
+origins appear first. Each eligible batch shares a species, record category and
+stored licence. The group ID binds every member to the exact package and audit.
+Review all source links before recording a group decision. Use
+`prepare_review.py apply-group --help` for the required reviewer, timestamp,
+exact licence, changes and evidence fields. The command writes a new ledger
+with group membership and the previous ledger digest. Groups containing
+existing decisions use the individual CSV workflow.
+
+### Build a delivery bundle
+
+`python3 scripts/etl/build_delivery.py --ref HEAD --out /private/bloomatlas-source.zip`
+packages the named Git commit, Docker configuration, provisioning, dependency
+locks, documentation and synthetic fixtures with a SHA-256 inventory.
+The default source-only scope never reads a private data package.
+
+For an approved distribution add `--scope cats_distribution` or
+`--scope public_distribution`, the candidate `--dataset`, reviewed
+`--ledger`, authenticated owner `--decision`, `--evidence-dir` and
+`--trusted-decision-sha256`. The decision must also bind the exact Git
+`sourceCommit` and `runtimeSHA256`. Put `runtime-acceptance.json` in the
+evidence directory. It records the scope, sourceCommit, manifestSHA256,
+reviewer, checkedAt, evidenceNote and PASS results for cleanInstall, world,
+story, customDatasource, infinity and replay. The builder reruns the gate
+and verifies the packaged bytes.
+Approved data and its attribution CSV are written to the ZIP. The private
+review ledger and owner evidence stay outside it. The bundle builder does
+not upload files or submit coursework.
