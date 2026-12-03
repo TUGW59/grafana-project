@@ -1,5 +1,6 @@
 import { DataSourceApi, type DataQueryRequest, type DataQueryResponse, type DataSourceInstanceSettings, type TestDataSourceResponse } from '@grafana/data';
 import { getTemplateSrv } from '@grafana/runtime';
+import { Observable } from 'rxjs';
 import { BloomAtlasClient } from './api/client';
 import { rowsToFrame } from './frames/toFrame';
 import type { BloomAtlasDataSourceOptions, BloomAtlasQuery } from './types';
@@ -9,11 +10,20 @@ export class DataSource extends DataSourceApi<BloomAtlasQuery, BloomAtlasDataSou
 
   getDefaultQuery(): Partial<BloomAtlasQuery> { return { queryType: 'observations', limit: 200 }; }
 
-  async query(request: DataQueryRequest<BloomAtlasQuery>): Promise<DataQueryResponse> {
+  query(request: DataQueryRequest<BloomAtlasQuery>): Observable<DataQueryResponse> {
     const resolve = (value: string) => getTemplateSrv().replace(value, request.scopedVars, 'raw');
     const visible = request.targets.filter((target) => !target.hide);
-    const data = await Promise.all(visible.map(async (target) => rowsToFrame(target.queryType ?? 'observations', target.refId, await this.client.request({ ...target, queryType: target.queryType ?? 'observations' }, resolve))));
-    return { data };
+    return new Observable((subscriber) => {
+      const controller = new AbortController();
+      Promise.all(visible.map(async (target) => {
+        const queryType = target.queryType ?? 'observations';
+        return rowsToFrame(queryType, target.refId, await this.client.request({ ...target, queryType }, resolve, controller.signal));
+      })).then((data) => {
+        subscriber.next({ data });
+        subscriber.complete();
+      }, (error: unknown) => subscriber.error(error));
+      return () => controller.abort();
+    });
   }
 
   async testDatasource(): Promise<TestDataSourceResponse> {

@@ -34,3 +34,45 @@ describe('BloomAtlas proxy and health', () => {
     expect((await ds.testDatasource()).status).toBe('error');
   });
 });
+
+const all = { queryType: 'observations', refId: 'A', allPages: true } as const;
+
+function fixturePage(url: string, total: number) {
+  const params = new URL(url, 'http://localhost').searchParams;
+  const offset = Number(params.get('offset'));
+  const limit = Number(params.get('limit'));
+  return { total, offset, limit, dataVersion: 'candidate-test', items: Array.from({
+    length: Math.min(limit, total - offset),
+  }, (_, i) => ({ id: `test-${offset + i}` })) };
+}
+
+it.each([0, 1, 199, 200, 201, 300, 600, 1000])('loads %i unique matching rows using bounded pages', async (total) => {
+  const fetcher = jest.fn(async (url: string) => fixturePage(url, total));
+  const client = new BloomAtlasClient(base, fetcher);
+  const response = await client.request(all);
+  expect(response).toMatchObject({ total, items: Array.from({ length: total }, (_, i) => ({ id: `test-${i}`, matchingTotal: total })) });
+  expect(fetcher).toHaveBeenCalledTimes(Math.max(1, Math.ceil(total / 200)));
+});
+
+it.each(['version', 'duplicate', 'short', 'cap'])('rejects %s results instead of returning partial data', async (fault) => {
+  const client = new BloomAtlasClient(base, async (url) => {
+    const page = fixturePage(url, fault === 'cap' ? 2001 : 201);
+    if (page.offset > 0) {
+      if (fault === 'version') { page.dataVersion = 'candidate-other'; }
+      if (fault === 'duplicate') { page.items[0].id = 'test-0'; }
+      if (fault === 'short') { page.items = []; }
+    }
+    return page;
+  });
+  await expect(client.request(all)).rejects.toThrow();
+});
+
+it('stops paging when a request is cancelled', async () => {
+  const controller = new AbortController();
+  const fetcher = jest.fn(async (url: string) => {
+    controller.abort();
+    return fixturePage(url, 201);
+  });
+  await expect(new BloomAtlasClient(base, fetcher).request(all, undefined, controller.signal)).rejects.toThrow();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});

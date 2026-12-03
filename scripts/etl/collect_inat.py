@@ -2,8 +2,10 @@
 """BloomAtlas: küçük, kaynaklı iNaturalist aday koleksiyonu (çevrimdışı ETL girdisi)."""
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
+import os
 import pathlib
 import time
 import urllib.parse
@@ -12,6 +14,7 @@ import urllib.error
 
 LICENSES = {'cc0': 'CC0', 'cc-by': 'CC BY'}
 BASE = 'https://api.inaturalist.org/v1'
+MONTH_GROUPS = ('1,2,3', '4,5,6', '7,8,9', '10,11,12')
 
 # Kısıtlı istek sıklığı; ham API yanıtları veya gizli koordinatlar diske yazılmaz.
 def request(path, params):
@@ -25,7 +28,8 @@ def request(path, params):
         except urllib.error.HTTPError as exc:
             if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
                 raise
-            time.sleep(15 * (attempt + 1))
+            retry_after = exc.headers.get('Retry-After', '')
+            time.sleep(max(15 * (attempt + 1), min(60, int(retry_after)) if retry_after.isdecimal() else 0))
         except (urllib.error.URLError, TimeoutError):
             if attempt == 2:
                 raise
@@ -85,7 +89,25 @@ def normalize(raw, taxon_id, species_id):
     return record, evidence
 
 
-def collect(seed, count):
+def stratified_pairs(pairs, count):
+    """Round-robin across observed months and coarse geographic cells."""
+    strata = {}
+    ranked = sorted(pairs, key=lambda pair: (pair[0]['photoUrl'] is not None, pair[0]['observedAt'], pair[0]['id']), reverse=True)
+    for pair in ranked:
+        row = pair[0]
+        key = (row['observationMonth'], math.floor(row['latitude'] / 15), math.floor(row['longitude'] / 15))
+        strata.setdefault(key, []).append(pair)
+    selected = []
+    for depth in range(count):
+        # Keep records with separately licensed photos ahead of photo-less fallbacks.
+        layer = [rows[depth] for rows in strata.values() if len(rows) > depth]
+        selected.extend(layer[:count - len(selected)])
+        if len(selected) == count or not layer:
+            break
+    return selected
+
+
+def collect(seed, count, cache=None):
     species, observations, evidence, report = [], [], [], []
     seen = set()
     now = dt.datetime.now(dt.timezone.utc).isoformat()
@@ -98,27 +120,44 @@ def collect(seed, count):
                 report.append({'speciesId': s['id'], 'status': 'manual_taxonomy_review', 'matches': len(matches)})
                 continue
             t = matches[0]
-            raw = request('/observations', {'taxon_id': t['id'], 'quality_grade': 'research', 'captive': 'false', 'geo': 'true', 'license': 'cc0,cc-by', 'per_page': 50, 'order_by': 'id', 'order': 'desc'})
-            valid = []
-            for item in raw:
-                pair = normalize(item, t['id'], s['id'])
-                if pair and pair[0]['id'] not in seen:
-                    seen.add(pair[0]['id'])
-                    valid.append(pair)
-            # Lisanslı fotoğraflı gözlemleri öncele; bu istatistiksel temsil örneği değildir.
-            valid.sort(key=lambda p: (p[0]['photoUrl'] is not None, p[0]['observedAt']), reverse=True)
-            selected = valid[:count]
+            valid = {}
+            raw_count = 0
+            for months in MONTH_GROUPS:
+                cache_id = hashlib.sha256(json.dumps(['inat-v1-strata-1', t['id'], s['id'], months]).encode()).hexdigest()
+                checkpoint = cache / f'{cache_id}.json' if cache else None
+                if checkpoint and checkpoint.exists():
+                    batch = json.loads(checkpoint.read_text())
+                else:
+                    raw = request('/observations', {
+                        'taxon_id': t['id'], 'quality_grade': 'research', 'captive': 'false',
+                        'geo': 'true', 'license': 'cc0,cc-by', 'month': months, 'per_page': 30,
+                        'order_by': 'id', 'order': 'desc',
+                    })
+                    batch = {'count': len(raw), 'eligible': [
+                        pair for item in raw if (pair := normalize(item, t['id'], s['id'])) is not None
+                    ]}
+                    if checkpoint:
+                        temporary = checkpoint.with_suffix('.tmp')
+                        temporary.write_text(json.dumps(batch))
+                        temporary.replace(checkpoint)
+                raw_count += batch['count']
+                for pair in batch['eligible']:
+                    if pair[0]['id'] not in seen:
+                        valid.setdefault(pair[0]['id'], pair)
+            selected = stratified_pairs(valid.values(), count)
+            seen.update(pair[0]['id'] for pair in selected)
             if selected:
-                species.append(dict(id=s['id'], scientificName=s['scientificName'], commonName=s['commonName'], family=None,
+                species.append(dict(id=s['id'], scientificName=s['scientificName'], commonName=s.get('commonName'), family=None,
                                     sources=[dict(name='iNaturalist taxon', url=f'https://www.inaturalist.org/taxa/{t["id"]}', license=None, accessedAt=now)]))
                 observations.extend(p[0] for p in selected)
                 evidence.extend(p[1] for p in selected)
-            report.append({'speciesId': s['id'], 'taxonId': t['id'], 'status': 'collected' if selected else 'no_eligible_observations', 'candidates': len(raw), 'accepted': len(selected)})
+            report.append({'speciesId': s['id'], 'taxonId': t['id'], 'status': 'collected' if selected else 'no_eligible_observations', 'candidates': raw_count, 'accepted': len(selected)})
             print(s['id'], len(selected), 'aday gözlem', flush=True)
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as exc:
             report.append({'speciesId': s['id'], 'status': 'request_failed', 'reason': type(exc).__name__})
             print(s['id'], 'istek başarısız:', type(exc).__name__, flush=True)
-    snapshot = dict(manifest=dict(dataVersion='0.2.0-inat-candidate', mode='verified', generatedAt=now,
+    version = hashlib.sha256(json.dumps(observations, sort_keys=True).encode()).hexdigest()[:12]
+    snapshot = dict(manifest=dict(dataVersion=f'inat-candidate-{version}', mode='verified', generatedAt=now,
                                   sourceVersions={'iNaturalist': 'API v1; collected '+now}), species=species, observations=observations)
     return snapshot, {'status':'candidate_not_published', 'accessedAt':now, 'requestedSpecies':len(seed['species']), 'species':report, 'attributions':evidence,
                       'limitations':['Taxonomy not yet cross-checked against WCVP', 'No country/continent/biome enrichment', 'Observation month is not flowering evidence', 'Sample is not representative', 'Review exact license versions and attribution before publishing']}
@@ -128,10 +167,19 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--seed', type=pathlib.Path, required=True)
     p.add_argument('--out', type=pathlib.Path, required=True)
-    p.add_argument('--per-species', type=int, choices=range(1, 6), default=3)
+    p.add_argument('--per-species', type=int, choices=range(1, 16), default=12)
+    p.add_argument('--cache', type=pathlib.Path, help='Private normalized observation checkpoints for resume')
     args = p.parse_args()
+    seed = json.loads(args.seed.read_text())
+    if not 1 <= len(seed['species']) <= 40 or len({s['id'] for s in seed['species']}) != len(seed['species']):
+        p.error('Provide 1–40 species with distinct canonical IDs')
+    os.umask(0o077)
+    if args.cache:
+        args.cache.mkdir(parents=True, exist_ok=True)
+        if args.cache.stat().st_mode & 0o077:
+            p.error('The checkpoint directory must be private')
     args.out.mkdir(parents=True, exist_ok=False)
-    snapshot, report = collect(json.loads(args.seed.read_text()), args.per_species)
+    snapshot, report = collect(seed, args.per_species, args.cache)
     (args.out/'inat.candidate.json').write_text(json.dumps(snapshot, ensure_ascii=False, indent=2)+'\n')
     (args.out/'inat.evidence.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
     print(f"TOPLAM: {len(snapshot['species'])} tür, {len(snapshot['observations'])} aday gözlem")

@@ -1,5 +1,5 @@
 import { createApp } from './app.ts';
-import { serveReplay } from './replay.ts';
+import { replayOrigin, serveReplay } from './replay.ts';
 import { storyResponse } from './stories.ts';
 import { galleryResponse } from './gallery.ts';
 import { loadDataset, validatePreviewInputs } from './dataset.ts';
@@ -31,14 +31,27 @@ const filters = [
   ...snapshot.species.map(s => ({kind:'species', value:s.id, label:s.scientificName})).sort((a,b) => a.label.localeCompare(b.label)),
   { kind: 'manifest', value: snapshot.manifest.dataVersion, label: 'Local candidate — not publication approved' },
 ];
+// Some local smoke tasks run with no environment permission.
+const env = (name: string) => {
+  try { return Deno.env.get(name); } catch (error) {
+    if (error instanceof Deno.errors.NotCapable) return undefined;
+    throw error;
+  }
+};
+const port = env('BLOOMATLAS_GRAFANA_PORT');
+if (port && (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)) throw new Error('Invalid Grafana port');
+const allowedOrigins = new Set(port ? [`http://localhost:${port}`, `http://127.0.0.1:${port}`] : []);
 Deno.serve({hostname:'0.0.0.0', port:8000}, request => {
   const galleryResult = galleryResponse(request, gallery);
   if (galleryResult) { return galleryResult; }
   const story = storyResponse(request, stories);
   if (story) { return story; }
-  if (new URL(request.url).pathname === '/v1/replay') { return serveReplay(request, snapshot.observations); }
+  const pathname = new URL(request.url).pathname;
+  if (pathname === '/v1/replay') {
+    return serveReplay(request, snapshot.observations, (origin) => port ? !!origin && allowedOrigins.has(origin) : replayOrigin(origin));
+  }
   // Aynı DataFrame sorgusu filtre seçeneklerini ve aday sürüm bilgisini getirir.
-  if (request.method === 'GET' && new URL(request.url).pathname === '/v1/preview-options') {
+  if (request.method === 'GET' && pathname === '/v1/preview-options') {
     return Response.json({ items: filters }, {headers:{'Cache-Control':'no-store'}});
   }
   return app(request);

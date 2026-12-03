@@ -164,7 +164,7 @@
           "parser": "backend",
           "format": "table",
           "root_selector": "items",
-          "url": "http://api:8000/v1/observations?limit=200",
+          "url": "http://api:8000/v1/observations?limit=200&speciesId=${flowerId:percentencode}&observationId=${observationId:percentencode}",
           "url_options": {
             "method": "GET"
           },

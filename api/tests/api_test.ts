@@ -80,3 +80,24 @@ Deno.test('URL encoded biome and dashboard filters are combined', async () => {
   expect(r.status === 200 && r.body.total === 1, 'encoded biome filter failed');
   expect(r.body.items[0].speciesId === 'rosa-canina', 'wrong filtered species');
 });
+
+Deno.test('large snapshot pages and exact story lookup preserve observation identity', async () => {
+  const snapshot = structuredClone(data);
+  const row = snapshot.observations[0];
+  snapshot.observations = Array.from({ length: 1001 }, (_, i) => ({
+    ...row, id: `fixture-${String(i).padStart(4, '0')}`,
+  }));
+  const handler = createApp(snapshot);
+  const query = async (suffix: string) => (await handler(
+    new Request(`http://localhost/v1/observations?${suffix}`),
+  ).json());
+  const page = await query('limit=200&offset=200');
+  expect(page.total === 1001 && page.items.length === 200 && page.items[0].id === 'fixture-0200', 'page boundary');
+  expect(page.dataVersion === snapshot.manifest.dataVersion, 'missing snapshot version');
+  const exact = await query(`speciesId=${row.speciesId}&observationId=fixture-1000`);
+  expect(exact.total === 1 && exact.items[0].id === 'fixture-1000', 'exact story lookup failed');
+  const invalid = await query('speciesId=unknown&observationId=fixture-1000');
+  expect(invalid.total === 0, 'lookup must respect species');
+  const focused = await query('limit=200&includeTotal=true&focusId=fixture-1000');
+  expect(focused.items[0].id === 'fixture-1000' && focused.items[0].matchingTotal === 1001, 'return to Infinity first page failed');
+});

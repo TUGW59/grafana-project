@@ -153,18 +153,36 @@ class Client:
 
 def run_audit(snapshot, gallery, client):
     species={s['id']:s for s in snapshot['species']}; observations=[]; refs=[]; failures=0
-    for o in snapshot['observations']:
+    for start in range(0, len(snapshot['observations']), 25):
+        batch = snapshot['observations'][start:start + 25]
+        ids = [o['id'][5:] for o in batch if re.fullmatch(r'inat-\d+', o['id'])]
+        current = {}
+        failure = 'missing_observation'
         try:
             if failures >= 3: raise RuntimeError('network circuit open')
-            if not re.fullmatch(r'inat-\d+',o['id']): raise ValueError('invalid ID')
-            res=client.get('https://api.inaturalist.org/v1/observations/'+o['id'][5:]).get('results',[])
-            if len(res)!=1: raise ValueError('missing observation')
-            r=check_observation(o,species[o['speciesId']],res[0]); failures=0
+            if ids:
+                res = client.get('https://api.inaturalist.org/v1/observations/' + ','.join(ids)).get('results', [])
+                current = {f'inat-{row["id"]}': row for row in res}
+                if len(current) != len(res):
+                    current = {}
+                    raise ValueError('duplicate observation response')
+                failures = 0
         except Exception as exc:
-            failures+=1
-            r=dict(id=o['id'],speciesId=o['speciesId'],status='hold',issues=['request_or_response_'+type(exc).__name__],exactLicenseVersions='manual_review_required')
-        observations.append(r)
-        print('iNaturalist',len(observations),'/',len(snapshot['observations']),r['status'],flush=True)
+            failures += 1
+            failure = 'request_or_response_' + type(exc).__name__
+        for o in batch:
+            try:
+                row = current.get(o['id'])
+                if row is None:
+                    r = dict(id=o['id'], speciesId=o['speciesId'], status='hold', issues=[failure],
+                             exactLicenseVersions='manual_review_required')
+                else:
+                    r = check_observation(o, species[o['speciesId']], row)
+            except (AttributeError, KeyError, TypeError, ValueError):
+                r = dict(id=o['id'], speciesId=o['speciesId'], status='hold', issues=['invalid_observation_response'],
+                         exactLicenseVersions='manual_review_required')
+            observations.append(r)
+        print('iNaturalist', len(observations), '/', len(snapshot['observations']), flush=True)
     for start in range(0,len(gallery['items']),8):
         batch=gallery['items'][start:start+8]
         try:

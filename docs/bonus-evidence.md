@@ -12,7 +12,7 @@ The old tracking document lists indicative rubric values; the current official C
 | Bloom Oracle / AI | Story `bloomOracle.ts`, `oracleBenchmark.ts`, `docs/ai-evaluation.md`; weighted feature similarity, no trained classifier | Source and earlier benchmark evidence PASS as historical | Live UI, explanation and honest benchmark discussion HOLD |
 | GitHub | `.github/workflows/ci.yml`; repo URL in README | Historical PRs in tracking file; new P8 CI NOT TESTED | User-approved commit/PR and green remote run HOLD |
 | Tests and docs | Both plugin suites, Deno tests, Python ETL, README and architecture | 33 Python tests PASS fresh; others historical | Run local full suite and new CI HOLD |
-| Custom datasource | `plugins/tugcetopuz-bloomatlasdata-datasource`; typed frontend queries over the signed-in Grafana proxy, selectable for both dashboards in Compose | Lint, typecheck, 10 Jest tests and build PASS locally | Browser Save & Test and typed frame comparison |
+| Custom datasource | `plugins/tugcetopuz-bloomatlasdata-datasource`; typed frontend queries over the signed-in Grafana proxy, selectable for both dashboards in Compose | PR #16 passed all six CI checks, Grafana Save & Test and browser DataFrame parity for the baseline | Expanded snapshot acceptance |
 | Third panel / YouTube | Outside current delivery scope or awaiting publication | NOT TESTED | Instructor rubric and publication decision |
 
 Identify Replay as historical and the candidate dataset as awaiting publication approval in the demo.

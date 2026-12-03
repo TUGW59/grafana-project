@@ -17,8 +17,8 @@ export function replayOrigin(origin: string | null): boolean {
   return origin === 'http://127.0.0.1:3400' || origin === 'http://localhost:3400' ||
     origin === 'http://127.0.0.1:3500' || origin === 'http://localhost:3500';
 }
-export function serveReplay(request: Request, observations: Observation[]): Response {
-  if (request.method !== 'GET' || !replayOrigin(request.headers.get('origin'))) { return new Response('Forbidden', { status: 403 }); }
+export function serveReplay(request: Request, observations: Observation[], allowsOrigin = replayOrigin): Response {
+  if (request.method !== 'GET' || !allowsOrigin(request.headers.get('origin'))) { return new Response('Forbidden', { status: 403 }); }
   if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') { return new Response('WebSocket required', { status: 426 }); }
   const selection = replaySelection(new URL(request.url), observations);
   if (!selection) { return new Response('Invalid replay selection', { status: 400 }); }

@@ -52,6 +52,7 @@ export function createApp(snapshot: BloomAtlasSnapshot): ApiHandler {
   const species: Species[] = [...snapshot.species].sort((a, b) => a.id.localeCompare(b.id));
   const observations: Observation[] = [...snapshot.observations].sort((a, b) => a.id.localeCompare(b.id));
   const speciesById = new Map(species.map((item) => [item.id, item]));
+  const dataVersion = snapshot.manifest.dataVersion;
 
   return (request: Request): Response => {
     const url = new URL(request.url);
@@ -87,7 +88,7 @@ export function createApp(snapshot: BloomAtlasSnapshot): ApiHandler {
       if (limit === null || offset === null) {
         return error('INVALID_PAGINATION', 'limit must be 1-200; offset must be a non-negative integer', 400);
       }
-      return json({ mode: snapshot.manifest.mode, ...listPage(species, limit, offset) });
+      return json({ mode: snapshot.manifest.mode, dataVersion, ...listPage(species, limit, offset) });
     }
     if (path.startsWith('/v1/species/')) {
       const id = path.slice('/v1/species/'.length);
@@ -120,12 +121,25 @@ export function createApp(snapshot: BloomAtlasSnapshot): ApiHandler {
       const continent = filterValue('continent');
       const biome = filterValue('biome');
       const speciesId = filterValue('speciesId');
+      const observationId = filterValue('observationId');
+      const focusId = filterValue('focusId');
       const items = observations.filter((x) =>
         (!continent || x.continent === continent) &&
         (!biome || x.biome === biome) &&
         (!speciesId || x.speciesId === speciesId) &&
+        (!observationId || x.id === observationId) &&
         (month === null || x.observationMonth === month));
-      return json({ mode: snapshot.manifest.mode, ...listPage(items, limit, offset) });
+      const focused = focusId ? items.findIndex((item) => item.id === focusId) : -1;
+      if (focused > 0) items.unshift(...items.splice(focused, 1));
+      const page = listPage(items, limit, offset);
+      return json({
+        mode: snapshot.manifest.mode,
+        dataVersion,
+        ...page,
+        items: url.searchParams.get('includeTotal') === 'true'
+          ? page.items.map((item) => ({ ...item, matchingTotal: page.total }))
+          : page.items,
+      });
     }
     return error('NOT_FOUND', 'Endpoint not found', 404);
   };

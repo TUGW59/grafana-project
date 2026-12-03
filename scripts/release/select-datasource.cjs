@@ -17,24 +17,29 @@ const routes = new Map([
 ]);
 
 fs.cpSync(source, destination, { recursive: true });
-if (mode === 'custom') {
-  for (const file of ['world-explorer.json', 'flower-story.json']) {
-    const output = path.join(destination, file);
-    const dashboard = JSON.parse(fs.readFileSync(output, 'utf8'));
-    for (const panel of dashboard.panels) {
-      if (panel.datasource?.uid !== 'bloomatlas-infinity') { continue; }
-      panel.datasource = datasource;
-      panel.targets = panel.targets.map(({ url, refId, hide }) => {
-        const endpoint = new URL(url);
-        const queryType = routes.get(endpoint.pathname);
-        if (!queryType) { throw new Error(`Unknown BloomAtlas route in ${file}: ${endpoint.pathname}`); }
-        const params = Object.fromEntries([...endpoint.searchParams].map(([key, value]) => [
-          key,
-          value.replace(/:percentencode(?=\})/g, ''),
-        ]));
-        return { datasource, refId, hide, queryType, ...params };
-      });
+const apiPort = Number(process.env.BLOOMATLAS_API_PORT ?? '18183');
+if (!Number.isInteger(apiPort) || apiPort < 1 || apiPort > 65535) { throw new Error('Invalid BloomAtlas API port'); }
+for (const file of ['world-explorer.json', 'flower-story.json']) {
+  const output = path.join(destination, file);
+  const dashboard = JSON.parse(fs.readFileSync(output, 'utf8'));
+  for (const panel of dashboard.panels) {
+    if (panel.type === 'tugcetopuz-bloomatlasworld-panel') {
+      panel.options = { ...panel.options, apiPort };
     }
-    fs.writeFileSync(output, JSON.stringify(dashboard, null, 2) + '\n');
+    if (mode !== 'custom') { continue; }
+    if (panel.datasource?.uid !== 'bloomatlas-infinity') { continue; }
+    panel.datasource = datasource;
+    panel.targets = panel.targets.map(({ url, refId, hide }) => {
+      const endpoint = new URL(url);
+      const queryType = routes.get(endpoint.pathname);
+      if (!queryType) { throw new Error(`Unknown BloomAtlas route in ${file}: ${endpoint.pathname}`); }
+      const params = Object.fromEntries([...endpoint.searchParams].filter(([key]) => key !== 'includeTotal').map(([key, value]) => [
+        key,
+        value.replace(/:percentencode(?=\})/g, ''),
+      ]));
+      const allPages = queryType === 'species' || queryType === 'observations';
+      return { datasource, refId, hide, queryType, allPages, ...params };
+    });
   }
+  fs.writeFileSync(output, JSON.stringify(dashboard, null, 2) + '\n');
 }

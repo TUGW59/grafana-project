@@ -108,7 +108,7 @@
           "parser": "backend",
           "format": "table",
           "root_selector": "items",
-          "url": "http://api:8000/v1/observations?limit=200&continent=${continent:percentencode}&biome=${biome:percentencode}&month=${month:percentencode}&speciesId=${species:percentencode}",
+          "url": "http://api:8000/v1/observations?limit=200&includeTotal=true&continent=${continent:percentencode}&biome=${biome:percentencode}&month=${month:percentencode}&speciesId=${species:percentencode}&focusId=${observationId:percentencode}",
           "url_options": {
             "method": "GET"
           },
@@ -192,6 +192,11 @@
               "selector": "photoSourceUrl",
               "text": "photoSourceUrl",
               "type": "string"
+            },
+            {
+              "selector": "matchingTotal",
+              "text": "matchingTotal",
+              "type": "number"
             },
             {
               "selector": "ecoregion",
