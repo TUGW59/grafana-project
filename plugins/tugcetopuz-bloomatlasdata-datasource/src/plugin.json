@@ -1,18 +1,17 @@
 {
   "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
   "type": "datasource",
-  "name": "BloomAtlas Data (Lab)",
+  "name": "BloomAtlas Data",
   "id": "tugcetopuz-bloomatlasdata-datasource",
   "metrics": true,
   "info": {
-    "description": "Isolated read-only BloomAtlas API datasource lab.",
+    "description": "Read-only datasource for the BloomAtlas API.",
     "author": {
       "name": "Tuğçe Topuz"
     },
     "keywords": [
       "bloomatlas",
-      "datasource",
-      "lab"
+      "datasource"
     ],
     "links": [],
     "logos": {

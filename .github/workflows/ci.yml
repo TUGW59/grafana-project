@@ -15,6 +15,7 @@ jobs:
         plugin:
           - tugcetopuz-bloomatlasworld-panel
           - samirapordugan-bloomatlasstory-panel
+          - tugcetopuz-bloomatlasdata-datasource
     defaults:
       run:
         working-directory: plugins/${{ matrix.plugin }}
@@ -69,3 +70,7 @@ jobs:
           BLOOMATLAS_DATASET_DIR: /tmp/bloomatlas-ci-placeholder
           BLOOMATLAS_ADMIN_PASSWORD: synthetic-ci-placeholder
         run: docker compose -f docker-compose.yaml config --quiet
+      - name: Generate dashboard provisioning for the custom datasource
+        env:
+          BLOOMATLAS_DASHBOARD_DATASOURCE: custom
+        run: node scripts/release/select-datasource.cjs dashboards "${RUNNER_TEMP}/bloomatlas-dashboards"
