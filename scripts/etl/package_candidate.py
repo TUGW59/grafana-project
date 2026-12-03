@@ -45,11 +45,11 @@ def pack(snapshot, stories, gallery, parent):
     return out
 
 
-def extend_observations(baseline_dir, enrichment_dir, parent):
+def extend_observations(baseline_dir, enrichment_dir, parent, additions=None):
     """Use existing Story/gallery coverage and preserve original observation rows."""
     baseline_dir = Path(baseline_dir)
     enrichment_dir = Path(enrichment_dir)
-    _, baseline, _, _ = load_package(baseline_dir)
+    _, baseline, stories, gallery = load_package(baseline_dir)
     snapshot = json.loads((enrichment_dir/'preview.candidate.json').read_bytes())
     evidence = json.loads((enrichment_dir/'preview.evidence.json').read_bytes())
     if evidence.get('status') != 'ecoregion_candidate_not_published':
@@ -59,11 +59,30 @@ def extend_observations(baseline_dir, enrichment_dir, parent):
     if set(regions) != set(attributions):
         raise ValueError('Ecoregion and attribution coverage differ')
     names = {row['id']: row['scientificName'] for row in baseline['species']}
+    if additions:
+        curated = json.loads(Path(additions).read_bytes())
+        collected = {row['id']: row for row in snapshot['species']}
+        for profile in curated['species']:
+            sid = profile['id']
+            if sid in names or sid not in collected or collected[sid]['scientificName'] != profile['scientificName']:
+                raise ValueError('Curated taxon must match a new collected species exactly')
+            if not all(profile.get(k) for k in ('commonName', 'family', 'taxonomyUrl')):
+                raise ValueError('Curated species requires taxonomy and family')
+            species = dict(collected[sid], **profile)
+            species['sources'] = collected[sid]['sources'] + profile.get('sources', [])
+            baseline['species'].append(species)
+            names[sid] = species['scientificName']
+        stories['items'].extend(curated['stories'])
+        gallery['items'].extend(curated['gallery'])
     for row in snapshot['species']:
-        if names.get(row['id']) != row['scientificName']:
+        if row['id'] in names and names[row['id']] != row['scientificName']:
             raise ValueError('New species require matching Story and gallery sources')
     observations = {row['id']: row for row in baseline['observations']}
     for row in snapshot['observations']:
+        if row['speciesId'] not in names:
+            if additions:
+                continue
+            raise ValueError('New species require matching Story and gallery sources')
         if row['id'] in observations:
             if row['speciesId'] != observations[row['id']]['speciesId']:
                 raise ValueError('Conflicting species for an existing observation')
@@ -79,14 +98,20 @@ def extend_observations(baseline_dir, enrichment_dir, parent):
         raise ValueError('No additional eligible observations')
     baseline['observations'] = list(observations.values())
     manifest = baseline['manifest']
-    fingerprint = hashlib.sha256(json.dumps(baseline['observations'], sort_keys=True).encode()).hexdigest()[:16]
+    fingerprint = hashlib.sha256(json.dumps([baseline['species'], baseline['observations']], sort_keys=True).encode()).hexdigest()[:16]
     manifest['dataVersion'] = f'expanded-candidate-{fingerprint}'
     manifest['generatedAt'] = dt.datetime.now(dt.timezone.utc).isoformat()
     manifest['sourceVersions'].update(snapshot['manifest']['sourceVersions'])
     with tempfile.TemporaryDirectory(prefix='bloomatlas-snapshot-') as working:
         path = Path(working)/'snapshot.json'
         path.write_text(json.dumps(baseline, ensure_ascii=False) + '\n', encoding='utf-8')
-        return pack(path, baseline_dir/'name-origins.json', baseline_dir/'gallery.json', parent)
+        story_path, gallery_path = baseline_dir/'name-origins.json', baseline_dir/'gallery.json'
+        if additions:
+            story_path, gallery_path = Path(working)/'stories.json', Path(working)/'gallery.json'
+            for output, content in ((story_path, stories), (gallery_path, gallery)):
+                content['dataVersion'] = manifest['dataVersion']
+                output.write_text(json.dumps(content, ensure_ascii=False) + '\n', encoding='utf-8')
+        return pack(path, story_path, gallery_path, parent)
 
 
 if __name__ == '__main__':
@@ -95,10 +120,11 @@ if __name__ == '__main__':
     for name in ('snapshot','stories','gallery','base-package','extend-observations'):
         p.add_argument('--'+name)
     p.add_argument('--parent', required=True)
+    p.add_argument('--curated-additions', help='Private species, stories and gallery JSON for new taxa')
     a = p.parse_args()
     if a.base_package and a.extend_observations and not any((a.snapshot, a.stories, a.gallery)):
-        print(extend_observations(a.base_package, a.extend_observations, a.parent))
-    elif all((a.snapshot, a.stories, a.gallery)) and not (a.base_package or a.extend_observations):
+        print(extend_observations(a.base_package, a.extend_observations, a.parent, a.curated_additions))
+    elif all((a.snapshot, a.stories, a.gallery)) and not (a.base_package or a.extend_observations or a.curated_additions):
         print(pack(a.snapshot, a.stories, a.gallery, a.parent))
     else:
         p.error('Supply --snapshot, --stories and --gallery or --base-package and --extend-observations')

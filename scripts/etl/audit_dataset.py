@@ -197,10 +197,12 @@ def run_audit(snapshot, gallery, client):
     return observations,refs
 
 
-def generate_reports(out,manifest,s,t,g,obs,refs):
+def generate_reports(out,manifest,s,t,g,obs,refs,reused=None):
     def count(rows): return dict(collections.Counter(x['status'] for x in rows))
     gaps=[dict(id=o['id'],speciesId=o['speciesId'],fields=[k for k in ('country','continent','biome','ecoregion') if not o.get(k)]) for o in s['observations'] if any(not o.get(k) for k in ('country','continent','biome','ecoregion'))]
     summary=dict(status='HOLD_not_publication_approved',checkedAt=dt.datetime.now(dt.timezone.utc).isoformat(),packageVersion=manifest['packageVersion'],inputHashes=manifest['files'],counts=manifest['counts'],observationChecks=count(obs),galleryChecks=count(refs),observationIssues=dict(collections.Counter(x for r in obs for x in r['issues'])),galleryIssues=dict(collections.Counter(x for r in refs for x in r['issues'])),geographyMissing={k:sum(not o.get(k) for o in s['observations']) for k in ('country','continent','biome','ecoregion')},geographyGapSpecies=dict(collections.Counter(x['speciesId'] for x in gaps)),storySourceCount=sum(len(x['nameOrigin']['sources']) for x in t['items']),exactObservationAndPhotoLicenseVersionsPending=2*len(obs),galleryVisualReviewPending=len(refs),storyContentReviewPending=len(t['items']))
+    if reused:
+        summary['reusedMetadata'] = reused
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     (out/'audit.private.json').write_text(json.dumps(dict(summary=summary,observations=obs,gallery=refs,geographyGaps=gaps),ensure_ascii=False,indent=2)+'\n')
     # Yalnız yerel aday atıf listesi. Lisans onaylanmadan dağıtılmaz.
@@ -220,10 +222,46 @@ def generate_reports(out,manifest,s,t,g,obs,refs):
 
 def main():
     os.umask(0o077)
-    p=argparse.ArgumentParser();p.add_argument('--dataset',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--dataset',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--baseline', type=Path)
+    p.add_argument('--baseline-audit', type=Path)
+    a=p.parse_args()
     m,s,t,g=load_package(a.dataset)
+    if bool(a.baseline) != bool(a.baseline_audit):
+        p.error('--baseline and --baseline-audit must be supplied together')
+    old_obs, old_gallery, reused = {}, {}, None
+    if a.baseline:
+        old_manifest, old_snapshot, _, old_refs = load_package(a.baseline)
+        report = json.loads(a.baseline_audit.read_bytes())
+        summary = report['summary']
+        if (summary['inputHashes'] != old_manifest['files'] or summary['packageVersion'] != old_manifest['packageVersion']
+                or summary['counts'] != old_manifest['counts']):
+            raise ValueError('Baseline audit does not match the baseline package')
+        old_species = {row['id']: row for row in old_snapshot['species']}
+        current_species = {row['id']: row for row in s['species']}
+        observations = {row['id']: row for row in old_snapshot['observations']}
+        gallery_rows = {row['filePage']: row for row in old_refs['items']}
+        observations_audit = {row['id']: row for row in report['observations'] if row['status'] == 'metadata_match' and not row['issues']}
+        gallery_audit = {(row['speciesId'], row['rank'], row['fileTitle']): row for row in report['gallery']
+                         if row['status'] == 'metadata_match' and not row['issues']}
+        old_obs = {row['id']: observations_audit[row['id']] for row in s['observations']
+                   if observations.get(row['id']) == row and row['id'] in observations_audit
+                   and old_species.get(row['speciesId']) == current_species[row['speciesId']]
+                   and observations_audit[row['id']]['speciesId'] == row['speciesId']}
+        for row in g['items']:
+            key = (row['speciesId'], row['rank'], row['fileTitle'])
+            if gallery_rows.get(row['filePage']) == row and key in gallery_audit:
+                old_gallery[row['fileTitle']] = gallery_audit[key]
+        print(f'Reusing metadata checks for {len(old_obs)} observations and {len(old_gallery)} gallery files checked {summary["checkedAt"]}')
+        reused = dict(packageVersion=old_manifest['packageVersion'], checkedAt=summary['checkedAt'],
+                      observations=len(old_obs), gallery=len(old_gallery))
     a.out.mkdir(mode=0o700,parents=False,exist_ok=False)
-    obs,refs=run_audit(s,g,Client())
-    generate_reports(a.out,m,s,t,g,obs,refs)
+    obs,refs=run_audit(dict(s, observations=[row for row in s['observations'] if row['id'] not in old_obs]),
+                       dict(g, items=[row for row in g['items'] if row['fileTitle'] not in old_gallery]), Client())
+    observations_by_id = {**old_obs, **{row['id']: row for row in obs}}
+    gallery_by_title = {**old_gallery, **{row['fileTitle']: row for row in refs}}
+    obs = [observations_by_id[row['id']] for row in s['observations']]
+    refs = [gallery_by_title[row['fileTitle']] for row in g['items']]
+    generate_reports(a.out,m,s,t,g,obs,refs,reused)
 
 if __name__=='__main__': main()

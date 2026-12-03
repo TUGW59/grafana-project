@@ -79,6 +79,9 @@ export function ObservationMap({ observations, selectedId, scientific, onSelect 
     <svg viewBox={viewBox} role="group" aria-label="World observation map" style={{ width: '100%', background: '#e4ebe0', borderRadius: 8, aspectRatio: '2 / 1' }}>
       {LAND_PATHS.map((d, i) => <path key={i} d={d} fill="#8da78b" stroke="#e6ece1" strokeWidth={0.6 / scale} fillRule="evenodd" />)}
       {groups.map(g => {
+        if (Math.abs(g.x - view.x) > 480 / scale || Math.abs(g.y - view.y) > 240 / scale) {
+          return null;
+        }
         const active = g.items.some(o => o.id === selectedId);
         const multiple = g.items.length > 1;
         const label = multiple ? `${g.items.length} nearby observations` : `Select ${scientific(g.items[0].speciesId)}`;
@@ -86,10 +89,6 @@ export function ObservationMap({ observations, selectedId, scientific, onSelect 
         const tooltip = multiple
           ? `${label} · ${groupSpecies.length} species\n${groupSpecies.map(({ id, count }) => `${scientific(id)} (${count})`).join('\n')}\nSelect to open the observation list.`
           : `${scientific(g.items[0].speciesId)} · ${g.items[0].country || 'Unknown country'}\n${g.items[0].observedAt || 'Unknown date'} · Observation license: ${g.items[0].observationLicense || 'Unknown'}`;
-        // Ekran dışı noktalar klavye odağına girmez; alttaki liste tüm kayıtlara erişim sağlar.
-        if (Math.abs(g.x - view.x) > 480 / scale || Math.abs(g.y - view.y) > 240 / scale) {
-          return null;
-        }
         return <g key={g.id} role="button" tabIndex={0} aria-label={label} className={marker}
           aria-pressed={multiple ? activeGroup?.id === g.id : active} onClick={() => selectGroup(g.id, g.items)} onKeyDown={e => {
             if (e.key === 'Enter' || e.key === ' ') {

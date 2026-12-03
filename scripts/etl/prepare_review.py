@@ -31,6 +31,16 @@ def generate(dataset,audit_path,parent):
     private_json(out/'review-ledger.pending.json',ledger); private_json(out/'geo-review.private.json',geo)
     with (out/'review_queue.csv').open('x',encoding='utf-8-sig',newline='') as f:
         w=csv.DictWriter(f,fieldnames=FIELDS); w.writeheader(); w.writerows({k:safe_csv_cell(v) for k,v in r.items()} for r in ledger['decisions'])
+    observations = collections.Counter(row['speciesId'] for row in b['snapshot']['observations'])
+    metadata_holds = collections.Counter(row['speciesId'] for row in [*oa.values(), *ga.values()] if row['status'] != 'metadata_match')
+    geography_gaps = collections.Counter(row['speciesId'] for row in geo['gaps'])
+    with (out/'review_priorities.csv').open('x', encoding='utf-8-sig', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['speciesId', 'scientificName', 'metadataHolds', 'geographyGaps', 'observationAndPhotoDecisions', 'galleryDecisions', 'nameOriginDecisions'])
+        for row in sorted(b['snapshot']['species'], key=lambda s: (-metadata_holds[s['id']], -geography_gaps[s['id']], s['id'])):
+            sid = row['id']
+            w.writerow([safe_csv_cell(sid), safe_csv_cell(row['scientificName']), metadata_holds[sid],
+                        geography_gaps[sid], observations[sid] * 2, 2, 1])
     esc=lambda x:html.escape(str(x),quote=True)
     groups=[]
     for cat in dict.fromkeys(r['category'] for r in ledger['decisions']):
