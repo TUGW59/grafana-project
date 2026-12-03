@@ -49,11 +49,11 @@ flowchart LR
 
 Requirements: Docker Desktop (on Windows with WSL 2) and an internet connection for the first run.
 
-The source bundle handed off for P8 contains the current working tree; GitHub `main` alone does not contain these local changes. In the release worktree, validate the private package before starting. The package stays outside the repository.
+Clone the project and validate your local candidate package before starting.
+The package stays outside the repository.
 
 ```bash
-# Use the updated handoff source/ tree (or the release worktree after applying the P8 package).
-cd /absolute/path/to/bloomatlas-release-worktree
+cd /absolute/path/to/grafana-project
 # A separately provisioned, validated local candidate dataset is required.
 export BLOOMATLAS_DATASET_DIR=/absolute/private/dataset-directory
 deno run --allow-read="$BLOOMATLAS_DATASET_DIR" api/src/preview.ts --dataset-dir "$BLOOMATLAS_DATASET_DIR" --check
@@ -81,7 +81,13 @@ the same instance for comparison in Explore.
 
 Stop with `Ctrl+C`, then `docker compose down` (while the environment variables remain set). Unset the local password afterwards.
 
-Ports 3400 (Grafana) and 18183 (API) must be free by default. For an isolated instance, set `BLOOMATLAS_GRAFANA_PORT=3500` and `BLOOMATLAS_API_PORT=18184` with a separate Compose project name. Replay supports both loopback port pairs; a browser acceptance on 3500 is still required. See [runtime validation](docs/runtime-validation.md).
+Ports 3400 (Grafana) and 18183 (API) must be free by default. For an isolated instance, set different `BLOOMATLAS_GRAFANA_PORT` and `BLOOMATLAS_API_PORT` values and use a separate Compose project name. Provisioning supplies the API port to the local Replay and Live panels. See [runtime validation](docs/runtime-validation.md).
+
+Set `BLOOMATLAS_LIVE=1` before startup to enable opt-in iNaturalist activity.
+The local API polls eligible observations for the catalogue’s iNaturalist taxa
+once per minute, backs off on failure and sends counts and timestamps to World
+Explorer over WebSocket. Historical Replay continues to use the selected
+snapshot records. The live feed is independent of the World Explorer filters.
 
 ## How to use
 

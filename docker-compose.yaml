@@ -5,6 +5,7 @@ services:
     environment:
       BLOOMATLAS_DASHBOARD_DATASOURCE: "${BLOOMATLAS_DASHBOARD_DATASOURCE:-infinity}"
       BLOOMATLAS_API_PORT: "${BLOOMATLAS_API_PORT:-18183}"
+      BLOOMATLAS_LIVE: "${BLOOMATLAS_LIVE:-0}"
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -52,14 +53,15 @@ services:
     environment:
       DENO_DIR: /tmp/deno
       BLOOMATLAS_GRAFANA_PORT: "${BLOOMATLAS_GRAFANA_PORT:-3400}"
+      BLOOMATLAS_LIVE: "${BLOOMATLAS_LIVE:-0}"
     volumes:
       - ./:/workspace:ro
       - ${BLOOMATLAS_DATASET_DIR:?Provide a private dataset package}:/private/dataset:ro
     command:
       - run
       - --allow-read=/private/dataset
-      - --allow-net=0.0.0.0:8000
-      - --allow-env=BLOOMATLAS_GRAFANA_PORT
+      - --allow-net=0.0.0.0:8000,api.inaturalist.org:443
+      - --allow-env=BLOOMATLAS_LIVE,BLOOMATLAS_GRAFANA_PORT
       - api/src/preview.ts
       - --dataset-dir
       - /private/dataset

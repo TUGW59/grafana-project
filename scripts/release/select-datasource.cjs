@@ -18,13 +18,14 @@ const routes = new Map([
 
 fs.cpSync(source, destination, { recursive: true });
 const apiPort = Number(process.env.BLOOMATLAS_API_PORT ?? '18183');
+const live = process.env.BLOOMATLAS_LIVE === '1';
 if (!Number.isInteger(apiPort) || apiPort < 1 || apiPort > 65535) { throw new Error('Invalid BloomAtlas API port'); }
 for (const file of ['world-explorer.json', 'flower-story.json']) {
   const output = path.join(destination, file);
   const dashboard = JSON.parse(fs.readFileSync(output, 'utf8'));
   for (const panel of dashboard.panels) {
     if (panel.type === 'tugcetopuz-bloomatlasworld-panel') {
-      panel.options = { ...panel.options, apiPort };
+      panel.options = { ...panel.options, apiPort, showLive: live };
     }
     if (mode !== 'custom') { continue; }
     if (panel.datasource?.uid !== 'bloomatlas-infinity') { continue; }

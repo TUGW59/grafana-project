@@ -1,5 +1,6 @@
 import { createApp } from './app.ts';
 import { replayOrigin, serveReplay } from './replay.ts';
+import { LiveFeed, pollINaturalist } from './live.ts';
 import { storyResponse } from './stories.ts';
 import { galleryResponse } from './gallery.ts';
 import { loadDataset, validatePreviewInputs } from './dataset.ts';
@@ -41,7 +42,21 @@ const env = (name: string) => {
 const port = env('BLOOMATLAS_GRAFANA_PORT');
 if (port && (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)) throw new Error('Invalid Grafana port');
 const allowedOrigins = new Set(port ? [`http://localhost:${port}`, `http://127.0.0.1:${port}`] : []);
-Deno.serve({hostname:'0.0.0.0', port:8000}, request => {
+const taxonIds = [...new Set(snapshot.species.flatMap((species) => species.sources.flatMap(({ url }) => {
+  const id = /^https:\/\/www\.inaturalist\.org\/taxa\/(\d+)$/.exec(url)?.[1];
+  return id ? [id] : [];
+})))];
+const live = env('BLOOMATLAS_LIVE') === '1' && taxonIds.length > 0
+  ? new LiveFeed((since, signal) => pollINaturalist(taxonIds, since, signal))
+  : undefined;
+const shutdown = new AbortController();
+if (live) {
+  const stop = () => { live.stop(); shutdown.abort(); };
+  Deno.addSignalListener('SIGTERM', stop);
+  Deno.addSignalListener('SIGINT', stop);
+  live.start();
+}
+Deno.serve({hostname:'0.0.0.0', port:8000, signal:shutdown.signal}, request => {
   const galleryResult = galleryResponse(request, gallery);
   if (galleryResult) { return galleryResult; }
   const story = storyResponse(request, stories);
@@ -49,6 +64,9 @@ Deno.serve({hostname:'0.0.0.0', port:8000}, request => {
   const pathname = new URL(request.url).pathname;
   if (pathname === '/v1/replay') {
     return serveReplay(request, snapshot.observations, (origin) => port ? !!origin && allowedOrigins.has(origin) : replayOrigin(origin));
+  }
+  if (pathname === '/v1/live') {
+    return live?.connect(request, allowedOrigins) ?? new Response('Live feed disabled', { status: 404 });
   }
   // Aynı DataFrame sorgusu filtre seçeneklerini ve aday sürüm bilgisini getirir.
   if (request.method === 'GET' && pathname === '/v1/preview-options') {
