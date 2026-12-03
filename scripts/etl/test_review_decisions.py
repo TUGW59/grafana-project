@@ -130,6 +130,11 @@ class ReviewDecisionTests(unittest.TestCase):
             a={'summary':{'packageVersion':self.binding['packageVersion'],'inputHashes':self.binding['payloadSHA256'],'counts':{'species':1,'observations':1,'stories':1,'gallery':2}},'observations':[{'id':'inat-1','speciesId':'test','status':'metadata_match'}],'gallery':[{'speciesId':'test','rank':i,'fileTitle':('File:Test.jpg' if i==1 else 'File:Test2.jpg'),'status':'metadata_match'} for i in (1,2)]}
             audit.write_text(json.dumps(a)); out,summary=generate(self.root,audit,parent)
             self.assertEqual(summary['review']['byDecision'],{'PENDING':5}); self.assertEqual(summary['publicationApproved'],False)
+            assessment = json.loads((out/'review-assessment.private.json').read_text())
+            self.assertEqual(assessment['auditSHA256'], sha256_bytes(audit.read_bytes()))
+            self.assertEqual(len(assessment['records']), 5)
+            self.assertTrue(all(row['decision'] == 'PENDING' for row in assessment['records']))
+
             result=import_queue(self.root,out/'review-ledger.pending.json',out/'review_queue.csv',out/'imported.json')
             self.assertEqual(result['byDecision'],{'PENDING':5})
             with self.assertRaises(FileExistsError): import_queue(self.root,out/'review-ledger.pending.json',out/'review_queue.csv',out/'imported.json')

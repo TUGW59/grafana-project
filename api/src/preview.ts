@@ -19,7 +19,7 @@ const loaded = packaged
   : validatePreviewInputs(await readJson(args[0]), await readJson(new URL('../../data/story/name-origins.candidate.json', import.meta.url)), await readJson(new URL('../../data/story/gallery.candidate.json', import.meta.url)));
 const { snapshot, stories, gallery } = loaded;
 if (checkOnly) {
-  console.log(JSON.stringify({status:'candidate_not_publication_approved', species:snapshot.species.length, observations:snapshot.observations.length, stories:stories.items.length, gallery:gallery.items.length}));
+  console.log(JSON.stringify({status:loaded.status, species:snapshot.species.length, observations:snapshot.observations.length, stories:stories.items.length, gallery:gallery.items.length}));
   Deno.exit(0);
 }
 const app = createApp(snapshot);
@@ -31,6 +31,7 @@ const filters = [
     .map(month => ({ kind: 'month', value: String(month), label: new Date(Date.UTC(2026, month-1, 1)).toLocaleString('en', {month:'long', timeZone:'UTC'}) })),
   ...snapshot.species.map(s => ({kind:'species', value:s.id, label:s.scientificName})).sort((a,b) => a.label.localeCompare(b.label)),
   { kind: 'manifest', value: snapshot.manifest.dataVersion, label: 'Local candidate — not publication approved' },
+  { kind: 'package-status', value: loaded.status, label: 'Local candidate — not publication approved' },
 ];
 // Some local smoke tasks run with no environment permission.
 const env = (name: string) => {
@@ -70,7 +71,7 @@ Deno.serve({hostname:'0.0.0.0', port:8000, signal:shutdown.signal}, request => {
   }
   // Aynı DataFrame sorgusu filtre seçeneklerini ve aday sürüm bilgisini getirir.
   if (request.method === 'GET' && pathname === '/v1/preview-options') {
-    return Response.json({ items: filters }, {headers:{'Cache-Control':'no-store'}});
+    return Response.json({ status: loaded.status, items: filters }, {headers:{'Cache-Control':'no-store'}});
   }
   return app(request);
 });

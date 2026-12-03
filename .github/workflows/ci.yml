@@ -70,7 +70,18 @@ jobs:
           BLOOMATLAS_DATASET_DIR: /tmp/bloomatlas-ci-placeholder
           BLOOMATLAS_ADMIN_PASSWORD: synthetic-ci-placeholder
         run: docker compose -f docker-compose.yaml config --quiet
-      - name: Generate dashboard provisioning for the custom datasource
-        env:
-          BLOOMATLAS_DASHBOARD_DATASOURCE: custom
-        run: node scripts/release/select-datasource.cjs dashboards "${RUNNER_TEMP}/bloomatlas-dashboards"
+      - name: Verify default custom datasource and Infinity override
+        run: |
+          node scripts/release/select-datasource.cjs dashboards "${RUNNER_TEMP}/bloomatlas-custom"
+          BLOOMATLAS_DASHBOARD_DATASOURCE=infinity node scripts/release/select-datasource.cjs dashboards "${RUNNER_TEMP}/bloomatlas-infinity"
+          node - <<'JS'
+          const assert = require('node:assert/strict');
+          const { join } = require('node:path');
+          for (const file of ['world-explorer.json', 'flower-story.json']) {
+            const panel = require(join(process.env.RUNNER_TEMP, 'bloomatlas-custom', file)).panels[0];
+            assert.equal(panel.datasource.uid, 'bloomatlas-custom');
+            const observations = panel.targets.find(target => target.queryType === 'observations');
+            assert.equal(observations?.allPages, true);
+            assert.equal(require(join(process.env.RUNNER_TEMP, 'bloomatlas-infinity', file)).panels[0].datasource.uid, 'bloomatlas-infinity');
+          }
+          JS

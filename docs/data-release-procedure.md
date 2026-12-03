@@ -62,3 +62,31 @@ with `audit_dataset.py`. Machine metadata checks transfer only when the
 previous report matches the original package hashes and the exact record is
 unchanged. The generated `review_priorities.csv` groups decisions and flags
 metadata exceptions by species. The complete ledger still starts PENDING.
+
+### Evidence assessment and scope gate
+
+Review generation adds `review-assessment.private.json`, with one entry per
+ledger record. It binds suggestions to the candidate manifest and source
+audit, flags upstream exceptions, and carries gallery licence hints only
+when the recorded exact version and canonical URL match. The decision CSV
+and ledger retain PENDING. Observation and photo licence versions, image
+identity and independent Story summaries require human review.
+
+The scope gate accepts `local_review`, `cats_distribution` and
+`public_distribution`. Local review reports structural completion only.
+Distribution requires a scope-specific human owner decision for the exact
+package and fully accepted ledger. Supply the decision SHA-256 obtained from
+the responsible owner through an independently authenticated channel as
+`--trusted-decision-sha256`. A digest calculated from an unverified decision
+file is insufficient proof of approval.
+
+For distribution, provide `--evidence-dir` containing
+`story-oracle-rights.json`, `provider-terms.json`, `privacy-review.json`
+and `attribution-review.json`. Each receipt contains schemaVersion 1, its
+category (`story_oracle`, `providers`, `privacy` or `attribution`), the
+requested scope, manifestSHA256 and ledgerSHA256, approval status, actual
+reviewer, checkedAt, evidenceNote citing the reviewed materials, and
+blockers. The owner decision binds these files by SHA-256 in
+`evidenceSHA256` and declares any blockers. The gate reports verification
+for the requested scope and leaves the candidate package untouched. Running
+the gate does not export a package, publish material, or submit work.
