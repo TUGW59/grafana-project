@@ -50,3 +50,15 @@ hash-bound package and retains the baseline observations. Then run
 `audit_dataset.py` and generate the review ledger for the new package. Add new
 species through the full snapshot, Story and gallery package inputs when their
 sources are ready.
+
+For new taxa, also pass `--curated-additions <private-json>`. The input contains
+`species`, `stories` and `gallery` arrays linked by exact canonical ID and
+scientific name. Only taxa covered by this curation enter the package. Provide
+the accepted taxonomy URL, family, cited name-origin draft and two source-linked
+gallery records for every new species.
+
+For an unchanged baseline, use `--baseline` and `--baseline-audit` together
+with `audit_dataset.py`. Machine metadata checks transfer only when the
+previous report matches the original package hashes and the exact record is
+unchanged. The generated `review_priorities.csv` groups decisions and flags
+metadata exceptions by species. The complete ledger still starts PENDING.

@@ -96,13 +96,13 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
   const taxon = selected ? species.get(selected.speciesId) : undefined;
   const scientific = (id: string) => str(species.get(id)?.scientificName) || id;
   // Trail sırası gözlem tarihine göre; seçilen kayıt görünür kalır.
-  const recent = [...observations].sort((a,b) => b.observedAt.localeCompare(a.observedAt)||a.id.localeCompare(b.id));
+  const recent = useMemo(() => [...observations].sort((a,b) => b.observedAt.localeCompare(a.observedAt)||a.id.localeCompare(b.id)), [observations]);
   const trailRows = recent.filter(o => o.id !== selected?.id);
   const [trailOffset, setTrailOffset] = useState(0);
   const firstTrailRow = Math.min(trailOffset, Math.max(0, Math.floor((trailRows.length - 1) / TRAIL_PAGE_SIZE)) * TRAIL_PAGE_SIZE);
   const trail = selected ? [selected, ...trailRows.slice(firstTrailRow, firstTrailRow + TRAIL_PAGE_SIZE)] : [];
-  const replayIds = recent.slice(0, REPLAY_LIMIT).map(o => o.id);
-  const rawTotal = Number(frameRows(data, 'A')[0]?.matchingTotal);
+  const replayIds = useMemo(() => recent.slice(0, REPLAY_LIMIT).map(o => o.id), [recent]);
+  const rawTotal = Number(data.series.find(frame => frame.refId === 'A')?.fields.find(field => field.name === 'matchingTotal')?.values[0]);
   const matchingTotal = Number.isSafeInteger(rawTotal) ? Math.max(observations.length, rawTotal) : observations.length;
   const loading = data.state==='Loading';
   const failed = data.state==='Error' || (data.errors?.length ?? 0)>0;
@@ -118,7 +118,10 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
         const value = filters[name] || '__all__';
         const choices = explorerFilterOptions(options.filter(r => str(r.kind) === name).map(r => ({ value: str(r.value), label: str(r.label) })), value);
         return <label key={name} style={{ fontSize: 14 }}>{labels[i]}<select aria-label={labels[i]} className={s.select} value={value} onChange={e => change(name, e.target.value)} disabled={!ready}>{choices.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>;
-      })}<button className={s.button} onClick={() => locationService.partial({'var-continent':'__all__','var-biome':'__all__','var-month':'__all__','var-species':'__all__'},true)}>Reset filters</button></div>
+      })}<button className={s.button} onClick={() => {
+        setTrailOffset(0);
+        locationService.partial({'var-continent':'__all__','var-biome':'__all__','var-month':'__all__','var-species':'__all__'},true);
+      }}>Reset filters</button></div>
       <p style={{marginBottom:0,fontSize:12}}>{observations.length} of {matchingTotal} matching observations · {new Set(observations.map(o => o.speciesId)).size} species shown</p>
       {matchingTotal > observations.length && <p>Map, Trail, Insights and Compare show the first page. Refine filters or use BloomAtlas Data to view all matches.</p>}
     </section>

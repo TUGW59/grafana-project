@@ -9,7 +9,7 @@ SEN0415 Advanced Web Programming · Final Project (Grafana plugins)
 | Samira Porduğan | 2300006029 | Flower Story |
 | Tuğçe Topuz | 2200004231 | World Explorer |
 
-BloomAtlas is a global flower atlas inside Grafana. You explore real, openly licensed flower observations on a world map, pick one, and open its story: photo and credit, name origin, regional flowering season, habitat and similar flowers.
+BloomAtlas is a global flower atlas inside Grafana. You explore real flower observations with source and licence information on a world map, pick one, and open its story: photo and credit, name origin, regional flowering season, habitat and similar flowers.
 
 ---
 
@@ -31,17 +31,17 @@ flowchart LR
   A[iNaturalist, Kew POWO, Wikimedia Commons, RESOLVE] --> B[scripts/etl]
   B --> C[data snapshot JSON]
   C --> D[Deno REST API]
-  D -->|HTTP| E[Grafana Infinity datasource]
+  D -->|HTTP| E[Infinity or BloomAtlas Data]
   E --> F[World Explorer panel]
   E --> G[Flower Story panel]
-  D -->|WebSocket replay| F
+  D -->|Historical Replay and opt-in Live| F
   F -->|flowerId, observationId| G
 ```
 
 - `scripts/etl/`: Python scripts that collect and check the data (licenses, research grade, open location).
 - `packages/contracts/`: shared data types and validation used by the API.
-- `api/`: Deno REST API (`/v1/species`, `/v1/observations`, `/v1/filters`, `/v1/stories`, `/v1/gallery`) and the WebSocket replay (`/v1/replay`).
-- `plugins/`: the two panel plugins.
+- `api/`: Deno REST API (`/v1/species`, `/v1/observations`, `/v1/filters`, `/v1/stories`, `/v1/gallery`) and the WebSocket endpoints `/v1/replay` and `/v1/live`.
+- `plugins/`: World Explorer, Flower Story and BloomAtlas Data.
 
 ---
 
@@ -63,7 +63,7 @@ export BLOOMATLAS_ADMIN_PASSWORD
 docker compose up
 ```
 
-The three candidate collections are intentionally not in the public repository. See [dataset package](docs/dataset-package.md). A fully distributed, publication-reviewed dataset and runtime acceptance are pending. Do not run this alongside another instance using the same ports.
+The three candidate collections are intentionally not in the public repository. See [dataset package](docs/dataset-package.md). The latest local candidate has 30 species and 449 observations. Its publication review is pending. Do not run this alongside another instance using the same ports.
 
 The first run builds both panels and the BloomAtlas datasource and downloads Grafana.
 
