@@ -89,6 +89,22 @@ The test `reproduces the numbers reported in docs/ai-evaluation.md` in `oracleBe
 
 ## Limitations
 
+### Expanded atlas
+
+The expanded atlas adds six source-linked profiles to the original 24. Of the
+30 possible queries, 24 have a second species of the same genus in the
+catalogue, so only those queries have a target under this benchmark.
+
+| Method | Hit@3 | Precision@3 | MRR@3 |
+|---|---:|---:|---:|
+| Bloom Oracle | 0.958 | 0.403 | 0.958 |
+| Family baseline | 1.000 | 0.375 | 0.917 |
+
+The remaining six profiles have similarity explanations in the panel and
+require a different relevance dataset to evaluate their rankings. The same
+family baseline retrieves a same-genus match for more eligible queries, while
+Oracle returns more such matches across all three positions.
+
 ### Separate query-set check
 
 Running the same benchmark with the 13 reference profiles as queries and all

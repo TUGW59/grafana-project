@@ -1,4 +1,4 @@
-import { botanicalProfiles } from '../data/botanicalProfiles';
+import { atlasBotanicalProfiles, botanicalProfiles, matchProfile } from '../data/botanicalProfiles';
 import { benchmark } from './oracleBenchmark';
 import { rankNeighbors } from './bloomOracle';
 const original = botanicalProfiles.slice(0, 11);
@@ -20,6 +20,26 @@ it('returns reference-only candidates without fabricating observations', () => {
 });
 it('does not count a query without a genus peer in the evaluation denominator', () => {
   expect(benchmark([original[0]], [original[0].id]).queryCount).toBe(0);
+});
+
+it('joins six additional source profiles and provides explanatory neighbours for each', () => {
+  expect(atlasBotanicalProfiles).toHaveLength(30);
+  for (const profile of atlasBotanicalProfiles.slice(botanicalProfiles.length)) {
+    expect(matchProfile(profile.id, profile.scientificName, profile.family, profile.taxonomyUrl)).toEqual(profile);
+    expect(matchProfile(profile.id, profile.scientificName, 'Wrong family', profile.taxonomyUrl)).toBeUndefined();
+    const neighbors = rankNeighbors(profile, atlasBotanicalProfiles);
+    expect(neighbors).toHaveLength(3);
+    expect(neighbors.every(row => row.profile.id !== profile.id && row.evidence.length >= 3)).toBe(true);
+  }
+});
+
+it('benchmarks the expanded atlas and reports the eligible query denominator', () => {
+  const result = benchmark(atlasBotanicalProfiles, atlasBotanicalProfiles.map(p => p.id));
+  expect(result.queryCount).toBe(24);
+  expect(result.weighted.hitAt3).toBeCloseTo(23 / 24);
+  expect(result.weighted.precisionAt3).toBeCloseTo(29 / 72);
+  expect(result.baseline.hitAt3).toBe(1);
+  expect(result.baseline.precisionAt3).toBeCloseTo(27 / 72);
 });
 
 it('reproduces the numbers reported in docs/ai-evaluation.md', () => {
