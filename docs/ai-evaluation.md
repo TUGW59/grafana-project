@@ -127,3 +127,26 @@ were selected so initial queries had same-genus matches.
 - **The features are coarse:** broad climate classes and continent-level regions.
 - **It is not identification.** The score describes the features we have, not genetic relatedness or how sure we are of a species.
 - **There is no learned model.** The weights were chosen by hand, which keeps every result explainable.
+
+### Weight sensitivity
+
+Run `node scripts/release/evaluate-oracle.cjs` after installing the Story
+plugin's locked dependencies. The 30 profiles have 30 known family, growth
+and climate values and 29 known region sets. There are 24 same-genus eligible
+queries. The original weights remain the ranking defaults.
+
+| Configuration | Hit@3 | Precision@3 | MRR@3 |
+|---|---:|---:|---:|
+| Full | .958 | .403 | .958 |
+| Family baseline | 1.000 | .375 | .917 |
+| Without family | .708 | .292 | .604 |
+| Without growth form | .875 | .333 | .757 |
+| Without climate | .917 | .389 | .917 |
+| Without region | 1.000 | .417 | 1.000 |
+| Family weight 1 instead of 3 | .917 | .389 | .889 |
+
+Ablation uses the existing minimum of three comparable features, so excluding
+a feature can remove candidates with missing values. Shared genus is correlated
+with family. These estimates describe this curated catalogue and do not
+establish independent ecological relevance or justify retuning on the same
+queries. Source coverage is recorded in [Flower Story coverage](story-coverage.md).
