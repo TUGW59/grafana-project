@@ -57,6 +57,22 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s scripts/etl -p "test_*.py"
+      - name: Verify source-only delivery bundle
+        run: |
+          python scripts/etl/build_delivery.py --out "${RUNNER_TEMP}/bloomatlas-source.zip"
+          python - "${RUNNER_TEMP}/bloomatlas-source.zip" <<'PY'
+          from hashlib import sha256
+          from zipfile import ZipFile
+          import json, sys
+          with ZipFile(sys.argv[1]) as bundle:
+              manifest = json.loads(bundle.read('BUNDLE-MANIFEST.json'))
+              assert manifest['scope'] == 'source_only'
+              assert set(bundle.namelist()) == {'BUNDLE-MANIFEST.json', *manifest['files']}
+              assert 'source/docker-compose.yaml' in manifest['files']
+              assert not any(name.startswith('dataset/') for name in manifest['files'])
+              for name, digest in manifest['files'].items():
+                  assert sha256(bundle.read(name)).hexdigest() == digest
+          PY
 
   compose:
     name: Root Compose syntax and dependencies

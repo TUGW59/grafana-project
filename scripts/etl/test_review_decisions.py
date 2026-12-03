@@ -8,7 +8,7 @@ from pathlib import Path
 from check_geography import check, project
 from review_decisions import package_binding, required_records, validate_ledger, record_details, pending_ledger, license_pair, read_queue
 from release_gate import validate_decision
-from prepare_review import generate, import_queue
+from prepare_review import apply_group, generate, import_queue, review_groups
 from review_decisions import sha256_bytes
 
 
@@ -134,6 +134,16 @@ class ReviewDecisionTests(unittest.TestCase):
             self.assertEqual(assessment['auditSHA256'], sha256_bytes(audit.read_bytes()))
             self.assertEqual(len(assessment['records']), 5)
             self.assertTrue(all(row['decision'] == 'PENDING' for row in assessment['records']))
+            group_id = next(key for key, group in review_groups(self.binding, audit.read_bytes()).items()
+                            if group['keys'] == ['observation:inat-1'])
+            reviewed = {k:v for k,v in self.ledger['decisions'][0].items()
+                        if k in ('reviewer','checkedAt','exactLicenseName','licenseUrl','evidenceNote','changesMade')}
+            batch = parent/'batch.json'
+            stats = apply_group(self.root, audit, out/'review-ledger.pending.json', batch, group_id, reviewed)
+            self.assertEqual(stats['byDecision'], {'ACCEPT':1, 'PENDING':4})
+            self.assertEqual(json.loads(batch.read_text())['batchHistory'][0]['groupId'], group_id)
+            with self.assertRaises(ValueError):
+                apply_group(self.root, audit, batch, parent/'duplicate.json', group_id, reviewed)
 
             result=import_queue(self.root,out/'review-ledger.pending.json',out/'review_queue.csv',out/'imported.json')
             self.assertEqual(result['byDecision'],{'PENDING':5})

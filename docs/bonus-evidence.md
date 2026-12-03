@@ -32,3 +32,19 @@ in Superset, browser render and student credit, cell totals reconciled against
 the shared data, and empty/error checks. A dashboard assembled with stock
 charts is outside this criterion. Installation and implementation are deferred
 to the next usage window.
+
+Use the official frontend plugin registration workflow. Choose a stable
+Superset release and verify the Node, package-manager and lockfile requirements
+at that release tag before pinning Compose images. Export only aggregate
+observation-month, continent and count columns from an approved snapshot,
+keeping unknown continent explicit and recording the source snapshot version.
+Start with an openly labelled fixture while rights review is pending.
+[Superset visualization plugin guide](https://superset.apache.org/developer_portal/contributing/howtos/)
+
+For Observation Match AI, start with World Explorer's existing observation and
+species frames. Rank distinct matching observations using covered fields such
+as species, biome, month and region, with self-exclusion, deterministic ties,
+missing-value handling and a simple filtering baseline. Keep this separate
+from Oracle's species-profile ranking. For Oracle, add only sourced profiles
+and evaluate a query split with relevance labels beyond shared genus. Report
+coverage and baseline results alongside precision and rank metrics.

@@ -8,7 +8,7 @@ import os
 import tempfile
 from pathlib import Path
 from check_geography import check
-from review_decisions import FIELDS, package_binding, record_details, pending_ledger, validate_ledger, safe_csv_cell, private_json, read_queue, license_pair, sha256_bytes
+from review_decisions import FIELDS, package_binding, record_details, pending_ledger, validate_ledger, safe_csv_cell, private_json, read_queue, license_pair, sha256_bytes, meaningful
 
 
 def prior_audit(binding,audit):
@@ -18,6 +18,52 @@ def prior_audit(binding,audit):
     if len(oa)!=len(audit['observations']) or set(oa)!={o['id'] for o in obs} or any(oa[o['id']]['speciesId']!=o['speciesId'] for o in obs): raise ValueError('Prior observation audit identity mismatch')
     if len(ga)!=len(audit['gallery']) or set(ga)!={(g['speciesId'],g['rank']) for g in gal} or any(ga[(g['speciesId'],g['rank'])]['fileTitle']!=g['fileTitle'] for g in gal): raise ValueError('Prior gallery audit identity mismatch')
     return oa,ga
+
+
+def review_groups(binding, audit_bytes):
+    observations, gallery = prior_audit(binding, json.loads(audit_bytes))
+    grouped = collections.defaultdict(list)
+    for key, row in record_details(binding).items():
+        category = row['category']
+        if category == 'name_origin' or not meaningful(row['storedCredit']) or not row['storedLicense']:
+            continue
+        parts = key.split(':')
+        evidence = gallery[(parts[1], int(parts[2]))] if category == 'gallery_rights' else observations[parts[1]]
+        if evidence['status'] == 'metadata_match' and not evidence.get('issues'):
+            group = (row['speciesId'], category, row['storedLicense'], row['storedLicenseUrl'])
+            grouped[group].append(key)
+    return {
+        sha256_bytes(json.dumps([binding['manifestSHA256'], sha256_bytes(audit_bytes), group, sorted(keys)]).encode())[:24]:
+        {'title': ' · '.join(filter(None, group)), 'keys': sorted(keys)}
+        for group, keys in sorted(grouped.items())
+    }
+
+
+def apply_group(dataset, audit, ledger_path, out, group_id, reviewed):
+    binding = package_binding(dataset)
+    audit_bytes = audit.read_bytes()
+    group = review_groups(binding, audit_bytes).get(group_id)
+    if not group or dataset.resolve() in out.resolve().parents:
+        raise ValueError('Unknown evidence group or output inside dataset')
+    raw = ledger_path.read_bytes()
+    ledger = json.loads(raw)
+    if not validate_ledger(ledger, binding)['valid']:
+        raise ValueError('Invalid original ledger')
+    rows = {row['recordKey']: row for row in ledger['decisions']}
+    details = record_details(binding)
+    for key in group['keys']:
+        if rows[key]['decision'] != 'PENDING':
+            raise ValueError('Group already has decisions; use the individual queue')
+        rows[key].update(reviewed, creatorCredit=details[key]['storedCredit'], decision='ACCEPT')
+    result = validate_ledger(ledger, binding)
+    if not result['valid']:
+        raise ValueError('Invalid batch: ' + '; '.join(sorted(set(result['errors']))))
+    ledger.setdefault('batchHistory', []).append({
+        'groupId':group_id, 'recordKeys':group['keys'], 'auditSHA256':sha256_bytes(audit_bytes),
+        'previousLedgerSHA256':sha256_bytes(raw), **reviewed,
+    })
+    private_json(out, ledger)
+    return result['summary']
 
 
 def generate(dataset,audit_path,parent):
@@ -75,14 +121,26 @@ def generate(dataset,audit_path,parent):
             w.writerow([safe_csv_cell(sid), safe_csv_cell(row['scientificName']), metadata_holds[sid],
                         geography_gaps[sid], observations[sid] * 2, 2, 1])
     esc=lambda x:html.escape(str(x),quote=True)
-    groups=[]
-    for cat in dict.fromkeys(r['category'] for r in ledger['decisions']):
-        cards=[]
-        for r in ledger['decisions']:
-            if r['category']!=cat: continue
-            q=d[r['recordKey']]; links=' | '.join('<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Source '+str(i+1)+'</a>' for i,u in enumerate(q['urls'])); cards.append('<article><h3>'+esc(r['recordKey'])+' · '+esc(r['speciesId'])+'</h3><p>'+esc(q['detail'])+'</p><p>Stored licence: '+esc(q['storedLicense'])+' '+esc(q['storedLicenseUrl'])+'<br>Stored creator: '+esc(q['storedCredit'])+'</p><p>'+links+'</p></article>')
-        groups.append('<details><summary>'+esc(cat)+' ('+str(len(cards))+')</summary>'+''.join(cards)+'</details>')
-    (out/'review.html').write_text('''<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>BloomAtlas private review</title><style>body{font:16px system-ui;max-width:1000px;margin:2rem auto;padding:0 1rem;background:#f4f5ee;color:#254133}article,details{background:white;border:1px solid #c9d6c7;border-radius:8px;padding:1rem;margin:1rem 0}summary{font-weight:bold;cursor:pointer}a{color:#245b44}</style><h1>BloomAtlas — private review</h1><p>All rows are PENDING. Source links open only when clicked. Edit review_queue.csv locally; never publish this folder. Confirm exact licence/version, identity, privacy, suitability and evidence. For independently written name-origin text, use OWN_SUMMARY, blank licence URL, your actual author credit and cite every source in evidenceNote. checkedAt must be an ISO UTC timestamp (e.g. 2026-12-02T00:00:00Z). No automatic approval.</p>'''+''.join(groups),encoding='utf-8')
+    batches = review_groups(b, audit_bytes)
+    private_json(out/'review-groups.private.json', batches)
+    grouped_keys = {key for group in batches.values() for key in group['keys']}
+    summary.update(batchGroups=len(batches), batchEligibleRecords=len(grouped_keys))
+    assessments_by_key = {row['recordKey']:row for row in assessments}
+    sections = [('Individual review and exceptions', [key for key in assessments_by_key if key not in grouped_keys])]
+    sections.extend((group['title']+' · '+group_id, group['keys']) for group_id, group in batches.items())
+    groups = []
+    for title, keys in sections:
+        cards = []
+        for key in keys:
+            q, record = d[key], assessments_by_key[key]
+            links = ' | '.join('<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Open source '+str(i+1)+'</a>' for i,u in enumerate(q['urls']))
+            metadata = ' · '.join([record['metadataStatus'], *record['issues']])
+            licence = record['exactLicenseHint'] or 'Exact version requires confirmation'
+            credit = q['storedCredit'] or 'Creator credit missing'
+            cards.append('<article><h3>'+esc(key)+'</h3><p>'+esc(q['detail'])+'</p><p>'+esc(metadata)+
+                         '<br>Licence: '+esc(licence)+'<br>Creator: '+esc(credit)+'</p><p>'+links+'</p></article>')
+        groups.append('<details><summary>'+esc(title)+' ('+str(len(cards))+')</summary>'+''.join(cards)+'</details>')
+    (out/'review.html').write_text('''<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>BloomAtlas private review</title><style>body{font:16px system-ui;max-width:1000px;margin:2rem auto;padding:0 1rem;background:#f4f5ee;color:#254133}article,details{background:white;border:1px solid #c9d6c7;border-radius:8px;padding:1rem;margin:1rem 0}summary{font-weight:bold;cursor:pointer}a{color:#245b44}</style><h1>BloomAtlas — private review</h1><p>All rows are PENDING. Source links open only when clicked. Review the exceptions first. For individually reviewed records edit review_queue.csv. For a fully reviewed group use apply-group with the displayed ID and your explicit evidence. The summary in the output reports remaining decisions. Keep this folder private. Confirm exact licence/version, identity, privacy, suitability and evidence. For independently written name-origin text, use OWN_SUMMARY, blank licence URL, your actual author credit and cite every source in evidenceNote. checkedAt must be an ISO UTC timestamp (e.g. 2026-12-02T00:00:00Z). No automatic approval.</p>'''+''.join(groups),encoding='utf-8')
     if any(package_binding(dataset)[k]!=b[k] for k in ('manifestSHA256','payloadSHA256','packageVersion','snapshotVersion')): raise ValueError('Dataset changed during queue generation')
     private_json(out/'summary.shareable.json',summary)
     return out,summary
@@ -108,9 +166,20 @@ def main():
     g=sub.add_parser('generate'); g.add_argument('--dataset',type=Path,required=True);g.add_argument('--audit',type=Path,required=True);g.add_argument('--out-parent',type=Path,default=Path.home())
     i=sub.add_parser('import');
     for k in ('dataset','original','queue','out'): i.add_argument('--'+k,type=Path,required=True)
+    batch = sub.add_parser('apply-group')
+    for k in ('dataset','audit','ledger','out'):
+        batch.add_argument('--'+k,type=Path,required=True)
+    for k in ('group','reviewer','checked-at','exact-license-name','license-url','changes-made','evidence-note'):
+        batch.add_argument('--'+k,required=True)
+    batch.add_argument('--confirm-reviewed',action='store_true',required=True)
     a=p.parse_args()
     if a.action=='generate':
         out,summary=generate(a.dataset,a.audit,a.out_parent);print(json.dumps(summary,indent=2));print('Private review folder:',out);print('[HOLD] Review decisions pending; no publication approval')
-    else: print(json.dumps(import_queue(a.dataset,a.original,a.queue,a.out),indent=2)); print('[HOLD] Structural import only; no publication approval')
+    elif a.action=='import': print(json.dumps(import_queue(a.dataset,a.original,a.queue,a.out),indent=2)); print('[HOLD] Structural import only; no publication approval')
+
+    else:
+        reviewed = dict(reviewer=a.reviewer, checkedAt=a.checked_at, exactLicenseName=a.exact_license_name,
+                        licenseUrl=a.license_url, changesMade=a.changes_made, evidenceNote=a.evidence_note)
+        print(json.dumps(apply_group(a.dataset,a.audit,a.ledger,a.out,a.group,reviewed),indent=2))
 
 if __name__=='__main__': main()
