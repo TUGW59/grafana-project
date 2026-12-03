@@ -10,6 +10,7 @@ import { observationPhotoVariants } from '../utils/observationPhotoVariants';
 import { ObservationReplay } from './ObservationReplay';
 import { LiveObservations } from './LiveObservations';
 import { ObservationSummary } from './ObservationSummary';
+import { ObservationMatch } from './ObservationMatch';
 import { ObservationComparison } from './ObservationComparison';
 import { explorerFilterOptions, resolveExplorerView, type ExplorerView } from '../utils/explorerPresentation';
 
@@ -45,7 +46,7 @@ const s = {
     & [aria-label="Observation filters"] select {font-weight:400;}
     & [aria-label="Map controls"] button {min-height:34px;}
     & [aria-label="World observation map"] {border:1px solid #cbd4c7;box-sizing:border-box;}
-    & [aria-label="Matching observation analytics"], & [aria-label="Compare observations"] {border-radius:14px;padding:18px;}
+    & [aria-label="Matching observation analytics"], & [aria-label="Observation comparison"] {border-radius:14px;padding:18px;}
     & [aria-label="Matching observation analytics"] strong {font-family:Georgia,serif;color:#244d38;font-size:26px !important;font-weight:500;}
     & section[aria-label="Observation replay"] button:first-of-type {background:#315f45;color:white;}
     & section[aria-label="Observation replay"] button:not(:first-of-type) {background:#fffdf7;color:#244d38;}
@@ -156,7 +157,9 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
           <span>Explore Flower Story</span><span aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }}>→</span>
         </a>
         <small>Opens the selected flower&apos;s story in a separate dashboard.</small>
-      </div></div></div></section>
+      </div></div></div>
+        {view === 'explore' && <ObservationMatch observations={observations} selected={selected} scientific={scientific} onSelect={setSelectedId} />}
+      </section>
       </div>
     </>}
     {view === 'explore' && showLive && apiPort && <LiveObservations apiPort={apiPort} />}
