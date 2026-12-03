@@ -3,7 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '../..');
-const { chromium } = require(path.join(root, 'plugins/tugcetopuz-bloomatlasworld-panel/node_modules/playwright'));
+const { chromium } = require(process.env.BLOOMATLAS_PLAYWRIGHT_PATH ||
+  path.join(root, 'plugins/tugcetopuz-bloomatlasworld-panel/node_modules/playwright'));
 const port = process.env.BLOOMATLAS_GRAFANA_PORT || '3500';
 const base = `http://127.0.0.1:${port}`;
 const report = process.argv[2];
@@ -15,6 +16,12 @@ async function main() {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
     page.setDefaultTimeout(12000);
+    if (process.env.BLOOMATLAS_ADMIN_PASSWORD) {
+      const login = await page.request.post(`${base}/login`, {
+        data: { user: 'admin', password: process.env.BLOOMATLAS_ADMIN_PASSWORD },
+      });
+      if (!login.ok()) { throw Error('Grafana login failed'); }
+    }
     const check = async (name, action) => {
       try { await action(); results[name] = 'PASS'; }
       catch (error) { results[name] = `FAIL: ${String(error.message).split('\n')[0].slice(0, 140)}`; }
@@ -25,6 +32,7 @@ async function main() {
       await page.getByRole('heading', { name: 'Observation map' }).waitFor();
       await page.getByRole('heading', { name: 'Observation Trail' }).waitFor();
       await page.getByText('SPECIMEN STAGE', { exact: true }).waitFor();
+      await page.getByText('Developed by Tuğçe Topuz', { exact: true }).waitFor();
     });
     await check('Replay Play Pause Resume Reset', async () => {
       const replay = page.getByRole('region', { name: 'Observation replay' });
@@ -64,10 +72,26 @@ async function main() {
     await check('World to Story and back', async () => {
       await page.locator('a[data-ba-story-link]').first().click();
       await page.waitForURL(/bloomatlas-story-preview/, { timeout: 12000 });
-      await page.getByText(/Bloom Oracle/i).first().waitFor();
+      await page.getByText('Developed by Samira Porduğan', { exact: true }).waitFor();
+      if (!process.env.BLOOMATLAS_SYNTHETIC_ACCEPTANCE) { await page.getByText(/Bloom Oracle/i).first().waitFor(); }
       await page.getByRole('link', { name: /Back to World Explorer/i }).first().click();
       await page.waitForURL(/bloomatlas-world-preview/, { timeout: 12000 });
     });
+    if (process.env.BLOOMATLAS_SCALE_FOCUS_ID) {
+      await check('Exact observation beyond first page', async () => {
+        const id = process.env.BLOOMATLAS_SCALE_FOCUS_ID;
+        await page.goto(`${base}/d/bloomatlas-world-preview?var-observationId=${encodeURIComponent(id)}`);
+        const storyLink = page.locator('a[data-ba-story-link]');
+        await storyLink.waitFor();
+        const selection = new URL(await storyLink.getAttribute('href'), base).searchParams;
+        if (selection.get('var-observationId') !== id) { throw Error('World focus does not match'); }
+        await storyLink.click();
+        await page.getByRole('region', { name: 'Observation evidence' }).getByText(`${id} ·`).waitFor();
+        await page.getByRole('link', { name: /Back to World Explorer/i }).click();
+        await page.locator('a[data-ba-story-link]').waitFor();
+        if (new URL(page.url()).searchParams.get('var-observationId') !== id) { throw Error('Return lost exact observation'); }
+      });
+    }
   } finally {
     if (browser) await browser.close();
     if (report) fs.writeFileSync(report, JSON.stringify(results, null, 2) + '\n', { mode: 0o600 });

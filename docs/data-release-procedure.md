@@ -35,3 +35,18 @@ full attribution and runtime release-evidence checks are designed and verified.
 candidate UI label or publishes anything. Keep all evidence private. Before
 any final runtime deployment, test both dashboards, A–E frames, map selection,
 navigation and Replay in a separate environment.
+### Extending the observation sample
+
+Use `collect_inat.py --seed <seed.json> --per-species 15 --cache <private-cache> --out <private-output>`.
+The seed contains a `species` array with canonical `id` and `scientificName`.
+Collection samples four observation-month groups and retains normalized
+checkpoints for repeat runs. Reuse the Natural Earth and RESOLVE caches with
+`enrich_candidate.py` and `enrich_biome.py`.
+
+For observations of species already covered by the baseline Story and gallery,
+run `package_candidate.py --base-package <baseline> --extend-observations
+<ecoregion-output> --parent <private-packages>`. This creates a separate
+hash-bound package and retains the baseline observations. Then run
+`audit_dataset.py` and generate the review ledger for the new package. Add new
+species through the full snapshot, Story and gallery package inputs when their
+sources are ready.

@@ -123,6 +123,8 @@ def enrich(snapshot,evidence,features,sha):
     audit(snapshot,evidence)
     result=copy.deepcopy(snapshot); now=dt.datetime.now(dt.timezone.utc).isoformat()
     for s in result['species']:
+        if s['id'] not in TAXA:
+            continue
         name,family,ipni=TAXA[s['id']]
         if s['scientificName'] != name: raise ValueError('Takson adı uyuşmuyor: '+s['id'])
         s['family']=family
@@ -134,7 +136,9 @@ def enrich(snapshot,evidence,features,sha):
         # Biyom Natural Earth ülke poligonundan türetilemez; null korunur.
     result['manifest']['dataVersion']='0.3.0-enriched-candidate'
     result['manifest']['generatedAt']=now
-    result['manifest']['sourceVersions'].update({'Kew POWO':'Manual species/family page review 2026-11-26; not bulk WCVP verification','Natural Earth':f'Admin 0 Countries 1:10m v{NE_VERSION}; sha256={sha}'})
+    if any(s['id'] in TAXA for s in result['species']):
+        result['manifest']['sourceVersions']['Kew POWO'] = 'Manual species/family page review 2026-11-26 for the initial species; expanded taxonomy pending'
+    result['manifest']['sourceVersions']['Natural Earth'] = f'Admin 0 Countries 1:10m v{NE_VERSION}; sha256={sha}'
     report=copy.deepcopy(evidence)
     report['status']='enriched_candidate_not_published'
     report['enrichment']={'generatedAt':now,'naturalEarthUrl':NE_URL,'naturalEarthSha256':sha,'naturalEarthLicense':'Public domain','boundaryMethod':'point-in-polygon, no nearest fallback','countryCounts':dict(collections.Counter(o['country'] or 'UNRESOLVED' for o in result['observations'])),'continentCounts':dict(collections.Counter(o['continent'] or 'UNRESOLVED' for o in result['observations'])),'unresolvedObservationIds':unresolved,'familyCount':sum(bool(s['family']) for s in result['species']),'irisReview':{'name':'Iris × germanica','source':'https://powo.science.kew.org/taxon/438637-1','status':'manual iNaturalist taxon match required'}}

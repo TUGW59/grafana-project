@@ -51,24 +51,35 @@ def check_rows(actual, expected, keys, label):
     require(index(actual) == index(expected), 'Data identity mismatch: ' + label)
 
 
+def get_pages(base, endpoint, **filters):
+    rows = []
+    while True:
+        params = urlencode({'limit': 200, 'offset': len(rows), **filters})
+        page = get(base, f'/v1/{endpoint}?{params}')
+        require(page['offset'] == len(rows) and len(page['items']) == min(200, page['total'] - len(rows)), 'Incomplete API page')
+        rows.extend(page['items'])
+        if len(rows) == page['total']:
+            return rows
+
+
 def api_checks(base, dataset):
     s = json.loads((dataset/'bloomatlas.json').read_text())
     stories = json.loads((dataset/'name-origins.json').read_text())
     gallery = json.loads((dataset/'gallery.json').read_text())
     manifest = json.loads((dataset/'manifest.json').read_text())
-    require(0 < len(s['observations']) <= 200 and len(s['species']) <= 200, 'Smoke expects current dashboard capacity (200)')
+    require(s['observations'] and s['species'], 'Expected observations and species')
     health = wait(base, '/health')
     require(health['status']=='ok' and health['dataVersion']==s['manifest']['dataVersion'], 'Health version mismatch')
     meta = get(base,'/v1/metadata')
     require(meta['counts']=={k:manifest['counts'][k] for k in ('species','observations')}, 'Metadata count mismatch')
-    observations = get(base,'/v1/observations?limit=200')['items']
-    species = get(base,'/v1/species?limit=200')['items']
+    observations = get_pages(base, 'observations')
+    species = get_pages(base, 'species')
     require(sorted(observations,key=lambda x:x['id'])==sorted(s['observations'],key=lambda x:x['id']), 'Observation payload mismatch')
     require(sorted(species,key=lambda x:x['id'])==sorted(s['species'],key=lambda x:x['id']), 'Species payload mismatch')
     sample = observations[0]
     filters = {k:sample[field] for k,field in [('continent','continent'),('biome','biome'),('month','observationMonth'),('speciesId','speciesId')] if sample.get(field) is not None}
     expected = [o for o in observations if all(o[{'month':'observationMonth'}.get(k,k)]==v for k,v in filters.items())]
-    filtered = get(base,'/v1/observations?'+urlencode({'limit':200,**filters}))['items']
+    filtered = get_pages(base, 'observations', **filters)
     check_rows(filtered,expected,['id'],'API combined filter')
     require(get(base,'/v1/observations?month=13',status=400)['error']['code']=='INVALID_MONTH','Bad filter not rejected')
     options=get(base,'/v1/preview-options')['items']
@@ -105,7 +116,7 @@ def grafana_checks(base, auth, api_data):
     wait(base,'/api/health',auth,180)
     datasource=wait(base,'/api/datasources/uid/bloomatlas-infinity',auth,120)
     require(datasource['type']=='yesoreyeram-infinity-datasource','Wrong datasource')
-    variants={'continent':'__all__','biome':'__all__','month':'__all__','species':'__all__'}
+    variants={k:'__all__' for k in ('continent', 'biome', 'month', 'species', 'observationId', 'flowerId')}
     def dashboard(uid,plugin):
         d=wait(base,'/api/dashboards/uid/'+uid,auth,120)['dashboard']
         panel=next(p for p in d['panels'] if p['type']==plugin)
@@ -121,8 +132,12 @@ def grafana_checks(base, auth, api_data):
         return get(base,'/api/ds/query',body={'from':'now-6h','to':'now','queries':targets},auth=auth)
     world=dashboard('bloomatlas-world-preview','tugcetopuz-bloomatlasworld-panel')
     story=dashboard('bloomatlas-story-preview','samirapordugan-bloomatlasstory-panel')
-    w=query(world,variants);t=query(story,variants)
-    for resp,ref,expected,keys,label in [(w,'A',s['observations'],['id','speciesId'],'World observations'),(w,'B',s['species'],['id','scientificName'],'World species'),(t,'A',s['species'],['id','scientificName'],'Story species'),(t,'B',s['observations'],['id','speciesId'],'Story observations'),(t,'D',stories,['speciesId','sourceUrl','text'],'Story sources'),(t,'E',gallery,['speciesId','rank','filePage','licenseUrl'],'Gallery')]:
+    sample = sorted(s['observations'], key=lambda row: row['id'])[-1]
+    observations = sorted(s['observations'], key=lambda row: row['id'])[:200]
+    species = sorted(s['species'], key=lambda row: row['id'])[:200]
+    w=query(world,variants);t=query(story,{**variants,'flowerId':sample['speciesId'],'observationId':sample['id']})
+    story_is_scoped = any('${observationId:percentencode}' in q['url'] for q in story['targets'])
+    for resp,ref,expected,keys,label in [(w,'A',observations,['id','speciesId'],'World observations'),(w,'B',species,['id','scientificName'],'World species'),(t,'A',species,['id','scientificName'],'Story species'),(t,'B',[sample] if story_is_scoped else observations,['id','speciesId'],'Story observations'),(t,'D',stories,['speciesId','sourceUrl','text'],'Story sources'),(t,'E',gallery,['speciesId','rank','filePage','licenseUrl'],'Gallery')]:
         # Grafana may represent numeric columns as floats, normalise ranks only.
         actual=frame_rows(resp,ref)
         if 'rank' in keys:
@@ -130,7 +145,10 @@ def grafana_checks(base, auth, api_data):
         check_rows(actual,expected,keys,label)
     for resp in (w,t): check_rows(frame_rows(resp,'C'),options,['kind','value'],'Preview options')
     v={**variants,**{('species' if k=='speciesId' else k):value for k,value in filters.items()}}
-    check_rows(frame_rows(query(world,v),'A'),filtered,['id','speciesId'],'Infinity combined filter')
+    check_rows(frame_rows(query(world,v),'A'),filtered[:200],['id','speciesId'],'Infinity combined filter')
+    if story_is_scoped:
+        focused = frame_rows(query(world, {**variants, 'observationId': sample['id']}), 'A')
+        require(focused[0]['id'] == sample['id'] and focused[0]['matchingTotal'] == len(s['observations']), 'Infinity return selection or total failed')
     print('[OK] Grafana: two dashboard UIDs, two bundles, all A/B/C/D/E DataFrames, combined filter')
 
 

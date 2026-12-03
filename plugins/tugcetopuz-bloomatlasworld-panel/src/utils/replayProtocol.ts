@@ -1,9 +1,16 @@
 // İstemci yalnız izinli yerel önizleme port çiftlerine ve mevcut filtre kimliklerine bağlanır.
-export function replayUrl(host: string, ids: string[], offset: number): string | undefined {
+export function localSocketUrl(host: string, apiPort: number, path: '/v1/live' | '/v1/replay'): URL | undefined {
+  const hostname = /^(127\.0\.0\.1|localhost):\d{1,5}$/.exec(host)?.[1];
+  if (!hostname || !Number.isInteger(apiPort) || apiPort < 1 || apiPort > 65535) { return undefined; }
+  return new URL(`ws://${hostname}:${apiPort}${path}`);
+}
+
+export function replayUrl(host: string, ids: string[], offset: number, configuredPort?: number): string | undefined {
   const match = /^(127\.0\.0\.1|localhost):(3400|3500)$/.exec(host);
-  if (!match || !ids.length || ids.length > 200 || new Set(ids).size !== ids.length || !Number.isInteger(offset) || offset < 0 || offset > ids.length) { return undefined; }
-  const apiPort = match[2] === '3400' ? 18183 : 18184;
-  const url = new URL(`ws://${match[1]}:${apiPort}/v1/replay`);
+  if (!ids.length || ids.length > 200 || new Set(ids).size !== ids.length || !Number.isInteger(offset) || offset < 0 || offset > ids.length) { return undefined; }
+  const apiPort = configuredPort ?? (match ? (match[2] === '3400' ? 18183 : 18184) : 0);
+  const url = localSocketUrl(host, apiPort, '/v1/replay');
+  if (!url) { return undefined; }
   ids.forEach(id => url.searchParams.append('id', id));
   url.searchParams.set('offset', String(offset));
   return url.toString();

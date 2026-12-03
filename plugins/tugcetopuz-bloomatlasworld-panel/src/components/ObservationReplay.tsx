@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { replayUrl, readReplay } from '../utils/replayProtocol';
 
-interface Props { ids: string[]; onSelect: (id: string) => void; }
-export function ObservationReplay({ ids, onSelect }: Props) {
+interface Props { ids: string[]; onSelect: (id: string) => void; apiPort?: number; }
+export function ObservationReplay({ ids, onSelect, apiPort }: Props) {
   const [status, setStatus] = useState('Ready');
   const [received, setReceived] = useState(0);
   const [running, setRunning] = useState(false);
@@ -15,8 +15,8 @@ export function ObservationReplay({ ids, onSelect }: Props) {
   const reset = () => { disconnect(); history.current = []; setReceived(0); setRunning(false); setStatus('Ready'); };
   const play = () => {
     if (ws.current) { return; }
-    const url = replayUrl(window.location.host, ids, history.current.length);
-    if (!url) { setStatus('Replay requires a supported local preview (3400 or 3500)'); return; }
+    const url = replayUrl(window.location.host, ids, history.current.length, apiPort);
+    if (!url) { setStatus('Replay requires a configured local preview'); return; }
     try {
       const socket = new WebSocket(url);
       ws.current = socket; setRunning(true); setStatus('Connecting…');

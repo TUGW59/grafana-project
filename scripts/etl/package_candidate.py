@@ -1,10 +1,13 @@
 """Yerel aday girdilerini byte düzeyinde koruyan sürümlü paket. Yayın izni vermez."""
 import argparse
+import datetime as dt
 import hashlib
 import json
 import os
 from pathlib import Path
 import tempfile
+from audit_dataset import load_package
+from enrich_candidate import audit
 
 STATUS = 'candidate_not_publication_approved'
 
@@ -22,6 +25,8 @@ def pack(snapshot, stories, gallery, parent):
         raise ValueError('Story species mismatch')
     if any(x['speciesId'] not in ids or x['source'] != 'iNaturalist' or x['demo'] is not False for x in s['observations']):
         raise ValueError('Observation identity/source mismatch')
+    if len({x['id'] for x in s['observations']}) != len(s['observations']):
+        raise ValueError('Duplicate observation ID')
     keys = {(x['speciesId'], x['rank']) for x in g['items']}
     if keys != {(i, rank) for i in ids for rank in (1, 2)} or len(keys) != len(g['items']) or any(ids.get(x['speciesId']) != x['scientificName'] for x in g['items']):
         raise ValueError('Gallery species/rank mismatch')
@@ -40,10 +45,60 @@ def pack(snapshot, stories, gallery, parent):
     return out
 
 
+def extend_observations(baseline_dir, enrichment_dir, parent):
+    """Use existing Story/gallery coverage and preserve original observation rows."""
+    baseline_dir = Path(baseline_dir)
+    enrichment_dir = Path(enrichment_dir)
+    _, baseline, _, _ = load_package(baseline_dir)
+    snapshot = json.loads((enrichment_dir/'preview.candidate.json').read_bytes())
+    evidence = json.loads((enrichment_dir/'preview.evidence.json').read_bytes())
+    if evidence.get('status') != 'ecoregion_candidate_not_published':
+        raise ValueError('Expected the geographic enrichment evidence')
+    attributions = audit(snapshot, evidence)
+    regions = {row['observationId']: row for row in evidence['biomeEnrichment']['observations']}
+    if set(regions) != set(attributions):
+        raise ValueError('Ecoregion and attribution coverage differ')
+    names = {row['id']: row['scientificName'] for row in baseline['species']}
+    for row in snapshot['species']:
+        if names.get(row['id']) != row['scientificName']:
+            raise ValueError('New species require matching Story and gallery sources')
+    observations = {row['id']: row for row in baseline['observations']}
+    for row in snapshot['observations']:
+        if row['id'] in observations:
+            if row['speciesId'] != observations[row['id']]['speciesId']:
+                raise ValueError('Conflicting species for an existing observation')
+            continue
+        note = attributions[row['id']]
+        if not row['photoUrl'] or not note['photoSourceUrl']:
+            continue
+        if regions[row['id']]['biome'] != row['biome']:
+            raise ValueError('Biome evidence does not match snapshot')
+        observations[row['id']] = dict(row, observer=note['observer'], photoSourceUrl=note['photoSourceUrl'],
+                                       ecoregion=regions[row['id']]['ecoregion'])
+    if len(observations) == len(baseline['observations']):
+        raise ValueError('No additional eligible observations')
+    baseline['observations'] = list(observations.values())
+    manifest = baseline['manifest']
+    fingerprint = hashlib.sha256(json.dumps(baseline['observations'], sort_keys=True).encode()).hexdigest()[:16]
+    manifest['dataVersion'] = f'expanded-candidate-{fingerprint}'
+    manifest['generatedAt'] = dt.datetime.now(dt.timezone.utc).isoformat()
+    manifest['sourceVersions'].update(snapshot['manifest']['sourceVersions'])
+    with tempfile.TemporaryDirectory(prefix='bloomatlas-snapshot-') as working:
+        path = Path(working)/'snapshot.json'
+        path.write_text(json.dumps(baseline, ensure_ascii=False) + '\n', encoding='utf-8')
+        return pack(path, baseline_dir/'name-origins.json', baseline_dir/'gallery.json', parent)
+
+
 if __name__ == '__main__':
     os.umask(0o077)
     p = argparse.ArgumentParser()
-    for name in ('snapshot','stories','gallery','parent'):
-        p.add_argument('--'+name, required=True)
+    for name in ('snapshot','stories','gallery','base-package','extend-observations'):
+        p.add_argument('--'+name)
+    p.add_argument('--parent', required=True)
     a = p.parse_args()
-    print(pack(a.snapshot, a.stories, a.gallery, a.parent))
+    if a.base_package and a.extend_observations and not any((a.snapshot, a.stories, a.gallery)):
+        print(extend_observations(a.base_package, a.extend_observations, a.parent))
+    elif all((a.snapshot, a.stories, a.gallery)) and not (a.base_package or a.extend_observations):
+        print(pack(a.snapshot, a.stories, a.gallery, a.parent))
+    else:
+        p.error('Supply --snapshot, --stories and --gallery or --base-package and --extend-observations')

@@ -3,4 +3,5 @@ export interface SimpleOptions {
   candidateMode?: boolean;
   showInsights?: boolean;
   showComparison?: boolean;
+  apiPort?: number;
 }

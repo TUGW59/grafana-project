@@ -8,8 +8,11 @@ export interface BloomAtlasQuery extends DataQuery {
   biome?: string;
   month?: string;
   speciesId?: string;
+  observationId?: string;
+  focusId?: string;
   limit?: number;
   offset?: number;
+  allPages?: boolean;
 }
 
 export interface BloomAtlasDataSourceOptions extends DataSourceJsonData {}
