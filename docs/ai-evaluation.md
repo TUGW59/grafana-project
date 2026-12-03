@@ -89,6 +89,23 @@ The test `reproduces the numbers reported in docs/ai-evaluation.md` in `oracleBe
 
 ## Limitations
 
+### Separate query-set check
+
+Running the same benchmark with the 13 reference profiles as queries and all
+24 profiles as potential neighbours (excluding the current query) reproduced:
+
+| Method | Hit@3 | Precision@3 | MRR@3 |
+|---|---:|---:|---:|
+| Bloom Oracle | 0.923 | 0.410 | 0.923 |
+| Family baseline | 1.000 | 0.385 | 0.897 |
+
+This checks whether results carry over when the other 13 profiles become
+queries. The family baseline retrieves at least one same-genus neighbour more
+consistently, while Bloom Oracle retrieves more same-genus neighbours in its
+top three overall. Both checks reuse the curated catalogue. Family is
+correlated with the genus-based answer key, and the original reference profiles
+were selected so initial queries had same-genus matches.
+
 - **The answer key is not independent.** Genus is not a feature, but species of the same genus almost always share a family, and family has the largest weight. The test shows the ranking is consistent, not that it is botanically correct.
 - **The catalogue is small and hand-picked.** It has 24 profiles, and each query was given at least one same-genus partner. Results on a larger catalogue would be lower.
 - **The features are coarse:** broad climate classes and continent-level regions.

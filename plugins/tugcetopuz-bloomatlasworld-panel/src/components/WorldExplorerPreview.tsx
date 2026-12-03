@@ -8,6 +8,7 @@ import { ObservationMap } from './ObservationMap';
 import { candidateStoryUrl } from '../utils/candidateStoryUrl';
 import { observationPhotoVariants } from '../utils/observationPhotoVariants';
 import { ObservationReplay } from './ObservationReplay';
+import { LiveObservations } from './LiveObservations';
 import { ObservationSummary } from './ObservationSummary';
 import { ObservationComparison } from './ObservationComparison';
 import { explorerFilterOptions, resolveExplorerView, type ExplorerView } from '../utils/explorerPresentation';
@@ -16,7 +17,7 @@ const TRAIL_PAGE_SIZE = 24;
 const REPLAY_LIMIT = 200;
 const names = ['continent', 'biome', 'month', 'species'] as const;
 export type PreviewFilters = Record<(typeof names)[number], string>;
-interface Props { data: PanelData; width: number; height: number; filters: PreviewFilters; showInsights?: boolean; showComparison?: boolean; apiPort?: number; }
+interface Props { data: PanelData; width: number; height: number; filters: PreviewFilters; showInsights?: boolean; showComparison?: boolean; showLive?: boolean; apiPort?: number; }
 const labels = ['Continent', 'Biome', 'Observation month', 'Species'];
 const s = {
   root: css`box-sizing:border-box;overflow:auto;background:#f4f3e9;color:#263d31;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;padding:clamp(12px, 2%, 24px);display:flex;flex-direction:column;gap:16px;
@@ -81,7 +82,7 @@ function PhotoVariants({ url, name, thumbnail }: { url: string; name: string; th
   const current = observationPhotoVariants(url, !thumbnail).find(candidate => !failedUrls.includes(candidate));
   return current ? <img className={s.image} src={current} alt={`Observation of ${name}`} loading={thumbnail ? 'lazy' : 'eager'} referrerPolicy="no-referrer" onError={() => setFailedUrls(old => [...old, current])} style={thumbnail ? { width: 54, height: 54, objectFit: 'cover' } : { maxHeight: 420 }} /> : <span role="status" style={{ fontSize: 12 }}>Photo unavailable</span>;
 }
-export function WorldExplorerPreview({ data, width, height, filters, showInsights = true, showComparison = true, apiPort }: Props) {
+export function WorldExplorerPreview({ data, width, height, filters, showInsights = true, showComparison = true, showLive, apiPort }: Props) {
   const observations = useMemo(() => previewObservations(data),[data]);
   const species = useMemo(() => new Map(frameRows(data,'B').map(r => [str(r.id),r])),[data]);
   const options = useMemo(() => frameRows(data,'C'),[data]);
@@ -152,6 +153,7 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
       </div></div></div></section>
       </div>
     </>}
+    {view === 'explore' && showLive && apiPort && <LiveObservations apiPort={apiPort} />}
     {!loading && !failed && ready && showInsights && <div style={{ display: view === 'insights' ? 'block' : 'none' }}><ObservationSummary observations={observations} /></div>}
     {!loading && !failed && ready && selected && showComparison && <div style={{ display: view === 'compare' ? 'block' : 'none' }}><ObservationComparison observations={observations} selected={selected} scientific={scientific} family={id => str(species.get(id)?.family)} /></div>}
     <footer className={s.foot}><span>iNaturalist · Kew POWO · Natural Earth · <a className={s.link} href="https://ecoregions.appspot.com/" target="_blank" rel="noreferrer">RESOLVE Ecoregions 2017</a> · <a className={s.link} href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 (ecoregions)</a></span><span>Developed by Tuğçe Topuz</span></footer>

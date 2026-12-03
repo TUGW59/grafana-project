@@ -16,6 +16,18 @@ async function main() {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
     page.setDefaultTimeout(12000);
+    let liveFrame;
+    if (process.env.BLOOMATLAS_LIVE_ACCEPTANCE) {
+      page.on('websocket', (socket) => {
+        if (!socket.url().endsWith('/v1/live')) { return; }
+        socket.on('framereceived', ({ payload }) => {
+          try {
+            const frame = JSON.parse(payload.toString());
+            if (frame?.type === 'live-status' && frame.provider === 'iNaturalist') { liveFrame = frame; }
+          } catch { /* A malformed frame cannot satisfy the acceptance check. */ }
+        });
+      });
+    }
     if (process.env.BLOOMATLAS_ADMIN_PASSWORD) {
       const login = await page.request.post(`${base}/login`, {
         data: { user: 'admin', password: process.env.BLOOMATLAS_ADMIN_PASSWORD },
@@ -90,6 +102,21 @@ async function main() {
         await page.getByRole('link', { name: /Back to World Explorer/i }).click();
         await page.locator('a[data-ba-story-link]').waitFor();
         if (new URL(page.url()).searchParams.get('var-observationId') !== id) { throw Error('Return lost exact observation'); }
+      });
+    }
+    if (process.env.BLOOMATLAS_LIVE_ACCEPTANCE) {
+      await check('Live provider and browser WebSocket', async () => {
+        const live = page.getByRole('region', { name: 'Live observations' });
+        await live.getByText(/Last successful poll/).waitFor({ timeout: 30000 });
+        if (!liveFrame?.lastSuccessfulFetch) { throw Error('No provider status on browser WebSocket'); }
+        try {
+          await live.getByRole('status').filter({ hasText: / · [1-9]\d* new or updated/ }).waitFor({ timeout: 130000 });
+        } catch {
+          if (liveFrame.total === 0) { results['Live provider event'] = 'HOLD during observation window'; return; }
+          throw Error('Provider aggregate not shown in Grafana');
+        }
+        if (liveFrame.total < 1) { throw Error('Displayed count has no provider aggregate'); }
+        results['Live provider event'] = 'PASS';
       });
     }
   } finally {
