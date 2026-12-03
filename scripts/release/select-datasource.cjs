@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const mode = process.env.BLOOMATLAS_DASHBOARD_DATASOURCE ?? 'infinity';
+const mode = process.env.BLOOMATLAS_DASHBOARD_DATASOURCE ?? 'custom';
 if (!['infinity', 'custom'].includes(mode)) {
   throw new Error('BLOOMATLAS_DASHBOARD_DATASOURCE must be infinity or custom');
 }

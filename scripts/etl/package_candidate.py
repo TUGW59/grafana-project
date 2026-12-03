@@ -16,7 +16,7 @@ def pack(snapshot, stories, gallery, parent):
     names = ('bloomatlas.json', 'name-origins.json', 'gallery.json')
     raw = {name: Path(path).read_bytes() for name, path in zip(names, (snapshot, stories, gallery))}
     s, t, g = (json.loads(raw[name]) for name in names)
-    if s['manifest']['mode'] != 'verified' or 'candidate' not in s['manifest']['dataVersion'] or not s['observations']:
+    if s['manifest']['mode'] != 'verified' or not s['manifest']['dataVersion'].strip() or not s['observations']:
         raise ValueError('Expected candidate snapshot')
     if t['status'] != STATUS or g['status'] != STATUS:
         raise ValueError('Expected candidate story/gallery')

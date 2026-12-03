@@ -27,7 +27,7 @@ def load_package(root):
         if hashlib.sha256(b).hexdigest() != manifest['files'][n]:
             raise ValueError('SHA256 mismatch: '+n)
     s, t, g = map(json.loads, raw)
-    if s['manifest']['mode'] != 'verified' or 'candidate' not in s['manifest']['dataVersion'] or t['status'] != STATUS or g['status'] != STATUS:
+    if s['manifest']['mode'] != 'verified' or not s['manifest']['dataVersion'].strip() or t['status'] != STATUS or g['status'] != STATUS:
         raise ValueError('Not a candidate dataset')
     species = {x['id']: x['scientificName'] for x in s['species']}
     if len(species) != len(s['species']) or not species or len(t['items']) != len(species) or {x['speciesId']: x['scientificName'] for x in t['items']} != species:

@@ -19,6 +19,16 @@ async function fixture() {
 function assert(value:unknown){if(!value){throw new Error('Assertion failed');}}
 async function rejects(fn:()=>Promise<unknown>, message:string){try{await fn();}catch(e){assert(String(e).includes(message));return;}throw new Error('Expected rejection: '+message);}
 Deno.test('loads all collections with hashes and exact counts',async()=>{const f=await fixture();const d=await loadDataset(f.read);assert(d.counts.gallery===2&&d.counts.observations===1);});
+Deno.test('candidate status is independent of version names', async () => {
+  const f = await fixture();
+  f.snapshot.manifest.dataVersion = '2026.12';
+  f.manifest.snapshotVersion = '2026.12';
+  f.manifest.packageVersion = 'package-07';
+  f.set('bloomatlas.json', f.snapshot);
+  await f.writeManifest();
+  const loaded = await loadDataset(f.read);
+  assert(loaded.status === status && loaded.packageVersion === 'package-07');
+});
 Deno.test('missing file fails without fallback',async()=>{const f=await fixture();f.files.delete('gallery.json');await rejects(()=>loadDataset(f.read),'Required dataset file unavailable: gallery.json');});
 Deno.test('modified data fails hash check',async()=>{const f=await fixture();f.set('gallery.json',{});await rejects(()=>loadDataset(f.read),'hash mismatch');});
 Deno.test('wrong manifest status fails',async()=>{const f=await fixture();f.set('manifest.json',{...f.manifest,status:'approved'});await rejects(()=>loadDataset(f.read),'Invalid or unsupported');});

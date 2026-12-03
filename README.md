@@ -72,12 +72,12 @@ The root Compose profile copies the public provisioning and dashboard files into
 - World Explorer: http://localhost:3400/d/bloomatlas-world-preview
 - Flower Story: http://localhost:3400/d/bloomatlas-story-preview
 
-The default dashboards use Infinity and open without logging in. Set
-`BLOOMATLAS_DASHBOARD_DATASOURCE=custom` before starting a separate Compose project
-to provision the same dashboard UIDs with BloomAtlas Data queries. For this
-configuration, sign in as `admin` for dashboard queries and for **Save & test**
-in Connections → Data sources → BloomAtlas Data. Infinity remains available in
-the same instance for comparison in Explore.
+The default dashboards use BloomAtlas Data and retrieve all matching
+observations from the candidate package. Sign in as `admin` for dashboard
+queries and for **Save & test** in Connections → Data sources → BloomAtlas Data.
+Infinity remains available in Explore. Set `BLOOMATLAS_DASHBOARD_DATASOURCE=infinity`
+to provision dashboards with Infinity's bounded World view. Anonymous Grafana
+access is off by default.
 
 Stop with `Ctrl+C`, then `docker compose down` (while the environment variables remain set). Unset the local password afterwards.
 

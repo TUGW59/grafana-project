@@ -4,17 +4,17 @@ import { validateGallery } from './gallery.ts';
 
 export const datasetFiles = ['bloomatlas.json', 'name-origins.json', 'gallery.json'] as const;
 type Reader = (name: string) => Promise<Uint8Array>;
-const candidateStatus = 'candidate_not_publication_approved';
+export const candidateStatus = 'candidate_not_publication_approved';
 
 // Paket bütünlüğü yayın onayı değildir. Mevcut panel sözleşmesi aynen korunur.
 export function validatePreviewInputs(snapshot: BloomAtlasSnapshot, story: Parameters<typeof validateStoryDataset>[0], gallery: Parameters<typeof validateGallery>[0]) {
   const errors = validateSnapshot(snapshot);
   if (errors.length) { throw new Error(`Invalid snapshot: ${errors.join('; ')}`); }
-  if (snapshot.manifest.mode !== 'verified' || !snapshot.manifest.dataVersion.includes('candidate') || !snapshot.observations.length ||
+  if (snapshot.manifest.mode !== 'verified' || !snapshot.observations.length ||
       snapshot.observations.some(o => o.source !== 'iNaturalist' || o.demo !== false)) {
     throw new Error('Expected nonempty local candidate snapshot');
   }
-  return { snapshot, stories: validateStoryDataset(story, snapshot.species), gallery: validateGallery(gallery, snapshot.species) };
+  return { status: candidateStatus, snapshot, stories: validateStoryDataset(story, snapshot.species), gallery: validateGallery(gallery, snapshot.species) };
 }
 
 export async function sha256(bytes: Uint8Array): Promise<string> {
@@ -35,7 +35,7 @@ export async function loadDataset(read: Reader) {
   };
   const manifest = parse(await get('manifest.json'), 'manifest.json');
   if (!manifest || manifest.schemaVersion !== 1 || manifest.status !== candidateStatus ||
-      typeof manifest.packageVersion !== 'string' || !manifest.packageVersion.includes('candidate') ||
+      typeof manifest.packageVersion !== 'string' || !manifest.packageVersion.trim() ||
       !manifest.files || Object.keys(manifest.files).length !== datasetFiles.length) {
     throw new Error('Invalid or unsupported package manifest');
   }

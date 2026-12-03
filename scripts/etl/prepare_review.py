@@ -8,7 +8,7 @@ import os
 import tempfile
 from pathlib import Path
 from check_geography import check
-from review_decisions import FIELDS, package_binding, record_details, pending_ledger, validate_ledger, safe_csv_cell, private_json, read_queue
+from review_decisions import FIELDS, package_binding, record_details, pending_ledger, validate_ledger, safe_csv_cell, private_json, read_queue, license_pair, sha256_bytes
 
 
 def prior_audit(binding,audit):
@@ -21,7 +21,8 @@ def prior_audit(binding,audit):
 
 
 def generate(dataset,audit_path,parent):
-    b=package_binding(dataset); oa,ga=prior_audit(b,json.loads(audit_path.read_text())); d=record_details(b); ledger=pending_ledger(b)
+    b=package_binding(dataset); audit_bytes=audit_path.read_bytes(); audit=json.loads(audit_bytes)
+    oa,ga=prior_audit(b,audit); d=record_details(b); ledger=pending_ledger(b)
     geo=check(b['snapshot']); summary={'status':'HOLD','publicationApproved':False,'review':validate_ledger(ledger,b)['summary'],'priorObservationMetadata':dict(collections.Counter(x['status'] for x in oa.values())),'priorGalleryMetadata':dict(collections.Counter(x['status'] for x in ga.values())),'geoGapRecords':len(geo['gaps']),'geoInvalidRecords':len(geo['issues']),'staticStoryOracleProviderRights':'HOLD','networkRequests':0}
     # PENDING always; previous metadata matching cannot be turned into approval.
     if not validate_ledger(ledger,b)['valid']: raise ValueError('Invalid pending ledger')
@@ -29,6 +30,38 @@ def generate(dataset,audit_path,parent):
     if parent==dataset or dataset in parent.parents: raise ValueError('Output cannot be inside the dataset')
     out=Path(tempfile.mkdtemp(prefix='bloomatlas-dcore-review-',dir=parent))
     private_json(out/'review-ledger.pending.json',ledger); private_json(out/'geo-review.private.json',geo)
+    assessments = []
+    for row in ledger['decisions']:
+        key, category = row['recordKey'], row['category']
+        detail = d[key]
+        if category in ('observation_license', 'photo_license'):
+            source = oa[key.split(':')[1]]
+            task = 'Confirm exact licence version, attribution and open location or photo suitability'
+        elif category == 'gallery_rights':
+            _, species_id, rank = key.split(':')
+            source = ga[(species_id, int(rank))]
+            task = 'Confirm visual identity, permitted use and attribution'
+        else:
+            source = None
+            task = 'Confirm the independent summary and each source'
+        metadata = source['status'] if source else 'source_links_prepared'
+        issues = list(source.get('issues', [])) if source else []
+        exact = license_pair(detail['storedLicense'], detail['storedLicenseUrl'])
+        licence_hint = detail['storedLicense'] if exact and metadata == 'metadata_match' else ''
+        assessments.append({
+            'recordKey':key, 'category':category, 'speciesId':row['speciesId'],
+            'metadataStatus':metadata, 'issues':issues,
+            'sourceUrls':detail['urls'], 'exactLicenseHint':licence_hint,
+            'licenseUrlHint':detail['storedLicenseUrl'] if licence_hint else '',
+            'manualTask':task, 'decision':row['decision'],
+        })
+    assessments.sort(key=lambda row: (row['metadataStatus'] not in ('hold', 'error'),
+                                       row['speciesId'], row['category'], row['recordKey']))
+    private_json(out/'review-assessment.private.json', {
+        'manifestSHA256':b['manifestSHA256'], 'auditSHA256':sha256_bytes(audit_bytes),
+        'auditCheckedAt':audit['summary'].get('checkedAt'), 'records':assessments,
+    })
+    summary['assessment'] = dict(collections.Counter(row['metadataStatus'] for row in assessments))
     with (out/'review_queue.csv').open('x',encoding='utf-8-sig',newline='') as f:
         w=csv.DictWriter(f,fieldnames=FIELDS); w.writeheader(); w.writerows({k:safe_csv_cell(v) for k,v in r.items()} for r in ledger['decisions'])
     observations = collections.Counter(row['speciesId'] for row in b['snapshot']['observations'])

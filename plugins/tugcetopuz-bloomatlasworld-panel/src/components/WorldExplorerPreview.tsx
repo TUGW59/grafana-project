@@ -106,7 +106,10 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
   const matchingTotal = Number.isSafeInteger(rawTotal) ? Math.max(observations.length, rawTotal) : observations.length;
   const loading = data.state==='Loading';
   const failed = data.state==='Error' || (data.errors?.length ?? 0)>0;
-  const ready = !!manifest && str(manifest.value).includes('candidate');
+  const packageStatus = options.find(r => str(r.kind) === 'package-status');
+  const ready = !!str(manifest?.value) && (packageStatus
+    ? str(packageStatus.value) === 'candidate_not_publication_approved'
+    : str(manifest?.value).includes('candidate'));
   const change = (name: string,value: string) => {
     setTrailOffset(0);
     locationService.partial({[`var-${name}`]:value},true);
