@@ -17,6 +17,7 @@ Record the screen only after private photo/license review, or use an explicitly 
 | Source PRs for Custom Data Source, scale, Live and expanded curation | #16–#19 merged |
 | Expanded data and independent Compose install | 30 species and 449 observations validated; three plugins and two dashboards started |
 | Expanded Story navigation | 19 new species passed exact observation, origin, gallery, Oracle and filtered return in Chromium |
+| WebSocket bonus | Historical Replay qualifies per the instructor. README identifies the observations as recorded. Count Replay and optional Live under one bonus. |
 | Expanded live status | Provider polling and browser WebSocket passed; no new event arrived during the expanded acceptance window |
 | Local data evidence | 449 observation and 60 gallery metadata matches |
 | Rights and content decisions | HOLD — 988 pending across observation/photo licences, galleries and Story drafts |

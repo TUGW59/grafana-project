@@ -126,12 +126,14 @@ Notes:
 | Datasource operations | Dashboard variables send continent, biome, month and species as query parameters; the API filters on the server | `api/src/app.ts`, `dashboards/world-explorer.json` |
 | Panel operations | World: filters, hover, click, zoom, pan, focus, insights, comparison, panel options. Story: panel options (show sources, mock mode), responsive layout, gallery switching, links between the two panels | `plugins/*/src/components/` |
 | AI | Bloom Oracle: weighted nearest-neighbor similarity over family, growth form, climate and native regions, with an explanation for every result and a benchmark against a simple baseline | `plugins/samirapordugan-bloomatlasstory-panel/src/utils/bloomOracle.ts`, `oracleBenchmark.ts`, `docs/ai-evaluation.md` |
-| WebSocket | **Replay** of recorded observations, not live data. The API sends one observation every 400 ms; the map highlights it | `api/src/replay.ts`, `plugins/tugcetopuz-bloomatlasworld-panel/src/components/ObservationReplay.tsx` |
-| Tests | Unit tests for both plugins, the API, the contracts and the data scripts; configured for GitHub Actions on pull requests. This handoff has no new remote CI result | `.github/workflows/ci.yml` |
+| WebSocket | **Historical Replay** streams recorded observations directly from the Deno API to World Explorer. The instructor confirmed this is sufficient for the WebSocket bonus. The opt-in iNaturalist Live feed is additional evidence for the same criterion. Count the bonus once. | `api/src/replay.ts`, `api/src/live.ts`, World Explorer |
+| Custom Data Source | BloomAtlas Data supplies typed Grafana queries over the signed-in proxy. This is a separate bonus. A Data Source hop is optional for WebSocket eligibility. | `plugins/tugcetopuz-bloomatlasdata-datasource` |
+| Superset custom chart | Planned for the next development phase. A custom observation-month × continent heatmap will use the shared BloomAtlas data and display the student's name inside the chart. A dashboard built with stock Superset charts does not qualify. | [Bonus evidence and acceptance plan](docs/bonus-evidence.md#superset-next-phase) |
+| Tests | GitHub Actions checks both panels, BloomAtlas Data, the Deno API, shared contracts, ETL and Compose configuration. | `.github/workflows/ci.yml` |
 | GitHub | Public repository with pull requests | https://github.com/TUGW59/grafana-project |
 | Documentation | This README | `README.md` |
 | Good code | TypeScript types, separate adapters, components and utils, shared contracts, lint and typecheck in CI | whole repository |
-| YouTube | Demo video |  |
+| YouTube | Demo publication pending approval | [Demo and delivery checklist](docs/demo-and-delivery.md) |
 
 ---
 
@@ -153,6 +155,6 @@ python3 -m unittest discover -s scripts/etl -p "test_*.py"
 
 ## Known limitations
 
-- The WebSocket feed is a replay of recorded observations, not a live stream.
+- Historical Replay uses recorded observations. The optional iNaturalist Live feed reports current provider activity.
 - The data set is a small, hand-checked selection of species, not all flowers in the world.
 - Bloom Oracle compares the botanical features we have; it is not species identification.

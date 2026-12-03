@@ -17,8 +17,12 @@ import { ObservationEvidencePhoto, SpeciesGallery } from './SpeciesGallery';
 interface Props { data: PanelData; flowerId: string; observationId: string; width: number; height: number; showSources: boolean; }
 export function CandidateStory({ data, flowerId, observationId, width, height, showSources }: Props) {
   const source = frameRows(data, 'A').find(r => str(r.id) === flowerId);
-  const manifest = frameRows(data, 'C').find(r => str(r.kind) === 'manifest');
-  const ready = str(manifest?.value).includes('candidate');
+  const options = frameRows(data, 'C');
+  const manifest = options.find(r => str(r.kind) === 'manifest');
+  const status = options.find(r => str(r.kind) === 'package-status');
+  const ready = !!str(manifest?.value) && (status
+    ? str(status.value) === 'candidate_not_publication_approved'
+    : str(manifest?.value).includes('candidate'));
   const row = selectCandidate(frameRows(data, 'B'), flowerId, observationId);
   const observation = row ? candidateObservation(row) : undefined;
   const baseSpecies = source ? candidateSpecies(source) : undefined;
