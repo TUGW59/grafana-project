@@ -65,14 +65,19 @@ docker compose up
 
 The three candidate collections are intentionally not in the public repository. See [dataset package](docs/dataset-package.md). A fully distributed, publication-reviewed dataset and runtime acceptance are pending. Do not run this alongside another instance using the same ports.
 
-The first run builds both plugins and downloads Grafana, which takes a few minutes. When Grafana is ready, open:
+The first run builds both panels and the BloomAtlas datasource and downloads Grafana.
 
 The root Compose profile copies the public provisioning and dashboard files into isolated readable volumes before Grafana starts. When modifying those public files later, recreate only the target project's provisioning service (`docker compose up -d --force-recreate provisioning`) and restart its Grafana service. Never remove volumes to fix permissions.
 
 - World Explorer: http://localhost:3400/d/bloomatlas-world-preview
 - Flower Story: http://localhost:3400/d/bloomatlas-story-preview
 
-Dashboards open without logging in. To edit panels, sign in as `admin` with the local password you supplied.
+The default dashboards use Infinity and open without logging in. Set
+`BLOOMATLAS_DASHBOARD_DATASOURCE=custom` before starting a separate Compose project
+to provision the same dashboard UIDs with BloomAtlas Data queries. For this
+configuration, sign in as `admin` for dashboard queries and for **Save & test**
+in Connections → Data sources → BloomAtlas Data. Infinity remains available in
+the same instance for comparison in Explore.
 
 Stop with `Ctrl+C`, then `docker compose down` (while the environment variables remain set). Unset the local password afterwards.
 

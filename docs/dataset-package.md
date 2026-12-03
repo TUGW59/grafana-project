@@ -4,6 +4,12 @@ This package is for **local candidate review**, not publication approval. It is 
 
 The package contains `manifest.json`, `bloomatlas.json`, `name-origins.json`, `gallery.json`. The manifest records schema version 1, candidate status, package/snapshot versions, collection counts and SHA256 of each JSON input. Hashes check consistency, not provenance, authenticity or licensing. Attribution stays in the original inputs; final ATTRIBUTION.md and release status are P7.2 work.
 
+The D-core tools add a **private review sidecar**, not a fourth runtime input:
+`review-ledger.json` binds every required rights-review row to the exact package
+hashes and `release-decision.json` binds an owner decision to that ledger. Both
+must remain outside Git and default to HOLD. Neither changes candidate status,
+dashboard text, loader behaviour or publication state.
+
 From repository root, for a previously reviewed private package directory:
 
 ```bash
