@@ -37,7 +37,17 @@ export const botanicalProfiles: BotanicalProfile[] = [
   entry("passiflora-incarnata", "Passiflora incarnata", "Passifloraceae", "Climbing subshrub or tree", "Temperate", ["North America"], "Central and eastern United States and Bermuda.", "675096-1"),
   entry("anigozanthos-flavidus", "Anigozanthos flavidus", "Haemodoraceae", "Perennial", "Subtropical", ["Oceania"], "Southwestern Australia.", "429575-1"),
 ];
+// Keep the reference catalogue available for the published 24-profile benchmark.
+export const atlasBotanicalProfiles: BotanicalProfile[] = [
+  ...botanicalProfiles,
+  entry('papaver-rhoeas', 'Papaver rhoeas', 'Papaveraceae', 'Annual', 'Temperate', ['Europe', 'Africa', 'Asia'], 'Native across parts of southern Europe, northern Africa and temperate Asia. Common in disturbed ground and arable fields.', '306058-2'),
+  entry('iris-versicolor', 'Iris versicolor', 'Iridaceae', 'Rhizomatous geophyte', 'Temperate', ['North America'], 'Native in central and eastern Canada and the north-central and eastern United States.', '439235-1'),
+  entry('digitalis-purpurea', 'Digitalis purpurea', 'Plantaginaceae', 'Biennial or perennial', 'Temperate', ['Europe', 'Africa'], 'Native in western and southwestern Europe and northern Morocco.', '802077-1'),
+  entry('aquilegia-vulgaris', 'Aquilegia vulgaris', 'Ranunculaceae', 'Perennial', 'Temperate', ['Europe'], 'Native to Europe, including much of its central and southern parts.', '306409-2'),
+  entry('eschscholzia-californica', 'Eschscholzia californica', 'Papaveraceae', 'Annual or perennial', 'Temperate', ['North America'], 'Native from the western and south-central United States into northern Mexico.', '30043364-2'),
+  entry('rudbeckia-hirta', 'Rudbeckia hirta', 'Asteraceae', 'Biennial or perennial', 'Temperate', ['North America'], 'Native from central and eastern Canada into the United States.', '223740-2'),
+];
 export function matchProfile(id: string, scientificName: string, family: string, taxonomyUrl: string): BotanicalProfile | undefined {
   // Takson kimliği veya familya değişirse eski profili sessizce kullanma.
-  return botanicalProfiles.find(p => p.id === id && p.scientificName === scientificName && p.family === family && p.taxonomyUrl === taxonomyUrl);
+  return atlasBotanicalProfiles.find(p => p.id === id && p.scientificName === scientificName && p.family === family && p.taxonomyUrl === taxonomyUrl);
 }

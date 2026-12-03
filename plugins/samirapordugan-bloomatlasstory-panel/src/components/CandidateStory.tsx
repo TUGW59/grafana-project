@@ -6,7 +6,7 @@ import { getLayout } from '../utils/story';
 import { FlowerHero } from './FlowerHero';
 import { StoryChapters } from './StoryChapters';
 import { SourceFooter } from './SourceFooter';
-import { botanicalProfiles, matchProfile } from '../data/botanicalProfiles';
+import { atlasBotanicalProfiles, matchProfile } from '../data/botanicalProfiles';
 import { BloomOraclePilot } from './BloomOraclePilot';
 import { findStoryEvidence, storyEvidenceSource } from '../data/storyEvidence';
 import { RegionalFlowering } from './RegionalFlowering';
@@ -17,14 +17,18 @@ import { ObservationEvidencePhoto, SpeciesGallery } from './SpeciesGallery';
 interface Props { data: PanelData; flowerId: string; observationId: string; width: number; height: number; showSources: boolean; }
 export function CandidateStory({ data, flowerId, observationId, width, height, showSources }: Props) {
   const source = frameRows(data, 'A').find(r => str(r.id) === flowerId);
-  const manifest = frameRows(data, 'C').find(r => str(r.kind) === 'manifest');
-  const ready = str(manifest?.value).includes('candidate');
+  const options = frameRows(data, 'C');
+  const manifest = options.find(r => str(r.kind) === 'manifest');
+  const status = options.find(r => str(r.kind) === 'package-status');
+  const ready = !!str(manifest?.value) && (status
+    ? str(status.value) === 'candidate_not_publication_approved'
+    : str(manifest?.value).includes('candidate'));
   const row = selectCandidate(frameRows(data, 'B'), flowerId, observationId);
   const observation = row ? candidateObservation(row) : undefined;
   const baseSpecies = source ? candidateSpecies(source) : undefined;
   const profile = baseSpecies ? matchProfile(baseSpecies.id, baseSpecies.scientificName, baseSpecies.family, str(source?.taxonomyUrl)) : undefined;
-  const catalog = botanicalProfiles;
-  const botanicalSpecies = baseSpecies && profile ? { ...baseSpecies, habitat: `${profile.range} Growth description: ${profile.growthForm}. Broad POWO climate: ${profile.climate}. Source: Kew POWO.`, sources: [{ name: 'Kew POWO — taxonomy and distribution; project summary (consulted 26 Nov 2026)', url: profile.taxonomyUrl, license: 'Source attribution; publication review pending' }] } : baseSpecies;
+  const catalog = atlasBotanicalProfiles;
+  const botanicalSpecies = baseSpecies && profile ? { ...baseSpecies, habitat: `${profile.range} Growth description: ${profile.growthForm}. Broad POWO climate: ${profile.climate}. Source: Kew POWO.`, sources: [{ name: 'Kew POWO — taxonomy and distribution; project summary', url: profile.taxonomyUrl, license: 'Source attribution; publication review pending' }] } : baseSpecies;
   // Fenoloji ve kültür yalnız tam tür eşleşmesinde eklenir. Global bloomMonths boş kalır.
   const evidence = botanicalSpecies ? findStoryEvidence(botanicalSpecies.id, botanicalSpecies.scientificName) : undefined;
   const species = botanicalSpecies && evidence ? { ...botanicalSpecies, culturalStory: evidence.culturalStory ? `${evidence.culturalStory} (Source: ${evidence.sourceName})` : null, sources: [...botanicalSpecies.sources, storyEvidenceSource(evidence)] } : botanicalSpecies;

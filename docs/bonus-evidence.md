@@ -1,19 +1,34 @@
 # Bonus evidence matrix — candidate, not awarded points
 
-The old tracking document lists indicative rubric values; the current official CATS brief and due date were not available in this handoff. Ask the instructor to apply the actual rubric. `PASS` below means source/historical technical evidence, never guaranteed bonus credit.
+The instructor confirmed that Historical Replay qualifies as WebSocket evidence when the README identifies the data as recorded. The socket can run directly from Deno to World Explorer. Count the WebSocket bonus once. Custom Data Source is assessed separately. The official CATS due date remains unconfirmed.
 
 | Criterion | Code and actual behavior | Evidence and current status | Remaining proof |
 |---|---|---|---|
-| Existing datasource usage | `provisioning/datasources/infinity.yaml`, `dashboards/*.json`; Infinity HTTP → Deno → DataFrames | Historical P7.4 two-dashboard A/B/C/D/E smoke PASS | Fresh clean install and browser capture HOLD |
-| Datasource operations | `api/src/app.ts` server filtering; dashboard continent, biome, month and species variables | Historical combined filter/Infinity smoke PASS | Change each dropdown in browser and inspect queries HOLD |
-| Panel operations | World map, cluster/zoom, Trail/Stage, Insights/Compare, Replay and Story gallery/nav/options in `plugins/*/src` | World 36 Jest and Story earlier recorded tests PASS as historical evidence | Real interaction and responsive capture HOLD |
+| Existing datasource usage | Infinity provisioning and dashboard targets | Grafana queried the 449-row candidate, returned 200 World rows with the full total and fetched the exact Story observation | Approved demo capture |
+| Datasource operations | `api/src/app.ts` applies continent, biome, month and species filters; the API carries totals and exact IDs | Expanded Grafana queries and pagination regression | Approved demo capture |
+| Panel operations | World map, cluster/zoom, Trail/Stage, Insights/Compare, Replay and Story gallery/navigation | Browser checked filters, map navigation, Insights, Compare and Replay on the 449-row candidate. All 19 new Story routes and filtered returns passed. | Approved demo capture |
 | Additional panel | Two custom panel plugins are included; rubric interpretation of “additional” is not confirmed | Source PASS; category eligibility HOLD | Current instructor rubric |
-| Historical Replay | `api/src/replay.ts`; `ObservationReplay.tsx` plays a recorded sequence | Browser Play/Pause/Resume/Reset and filter cleanup passed with 169 candidate observations and a 301-row fixture | Historical demonstration |
-| Live WebSocket | `api/src/live.ts`; `LiveObservations.tsx` shows iNaturalist activity counts | Isolated Compose and Chromium received one new/updated iNaturalist observation aggregate across two successful polls | Activity depends on the provider and catalogue taxa |
-| Bloom Oracle / AI | Story `bloomOracle.ts`, `oracleBenchmark.ts`, `docs/ai-evaluation.md`; weighted feature similarity, no trained classifier | Source and earlier benchmark evidence PASS as historical | Live UI, explanation and honest benchmark discussion HOLD |
-| GitHub | `.github/workflows/ci.yml`; repo URL in README | Historical PRs in tracking file; new P8 CI NOT TESTED | User-approved commit/PR and green remote run HOLD |
-| Tests and docs | Both plugin suites, Deno tests, Python ETL, README and architecture | 33 Python tests PASS fresh; others historical | Run local full suite and new CI HOLD |
-| Custom datasource | `plugins/tugcetopuz-bloomatlasdata-datasource`; typed frontend queries over the signed-in Grafana proxy, selectable for both dashboards in Compose | PR #16 passed all six CI checks, Grafana Save & Test and browser DataFrame parity for the baseline | Expanded snapshot acceptance |
+| WebSocket (one bonus) | `api/src/replay.ts` streams recorded observations directly to `ObservationReplay.tsx`. `api/src/live.ts` supplies optional live iNaturalist activity. | Replay controls and filter cleanup passed in Chromium. PR #18 also received a real update aggregate. | README identifies Replay as recorded. A new live event is optional for the bonus. |
+| Bloom Oracle / AI | Story `bloomOracle.ts`, `oracleBenchmark.ts`, `docs/ai-evaluation.md`; weighted feature similarity | Expanded candidate has 30 profiles and 24 eligible genus benchmark queries | Story owner review for the six additional profiles |
+| GitHub | `.github/workflows/ci.yml`; repo URL in README | PRs #16–#19 merged after CI and acceptance | Final Story integration review |
+| Tests and docs | Both panels, datasource, Deno, Python ETL and Compose CI | Clean candidate installation and browser regression | Publish evidence after review |
+| Custom datasource | `plugins/tugcetopuz-bloomatlasdata-datasource`; typed frontend queries over the signed-in Grafana proxy | PR #16 passed Save & Test and baseline browser DataFrame parity. Expanded World shows all 449 matching observations | Approved demo capture |
+| Superset custom chart | Planned observation-month × continent heatmap from shared BloomAtlas data | Planned for the next development phase | A working custom chart plugin displaying the student's name, with separate acceptance evidence |
 | Third panel / YouTube | Outside current delivery scope or awaiting publication | NOT TESTED | Instructor rubric and publication decision |
 
 Identify Replay as historical and the candidate dataset as awaiting publication approval in the demo.
+
+## Superset next phase
+
+Start after the critical Grafana delivery gates. Use a separate
+`feat/bloomatlas-superset-chart` branch, PR and isolated Docker Compose project
+with separate ports and volumes. Build a custom observation-month × continent
+heatmap using BloomAtlas observation counts, with explicit unknown geography
+and the student's name visible in the chart. Label the measure as recorded
+observations.
+
+Accept the plugin after a clean independent build and install, chart selection
+in Superset, browser render and student credit, cell totals reconciled against
+the shared data, and empty/error checks. A dashboard assembled with stock
+charts is outside this criterion. Installation and implementation are deferred
+to the next usage window.
