@@ -137,7 +137,31 @@ export const storyEvidence: StoryEvidence[] = [
     "highlightMonths": [],
     "culturalStory": "The red-and-green kangaroo paw represents Western Australia as its floral emblem and appeared on an Australian postage stamp issued in 2006.",
     "accessedAt": "2026-11-27"
-  }
+  },
+  {
+    id: 'iris-versicolor', scientificName: 'Iris versicolor',
+    sourceName: 'Flora of North America', sourceUrl: 'https://www.efloras.org/florataxon.aspx?flora_id=1&taxon_id=200028227',
+    scope: 'North America · flora account', season: 'The flora account gives May through July as the flowering period.',
+    highlightMonths: [5, 6, 7], culturalStory: null, accessedAt: '2026-12-03',
+  },
+  {
+    id: 'digitalis-purpurea', scientificName: 'Digitalis purpurea',
+    sourceName: 'Woodland Trust', sourceUrl: 'https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/foxglove/',
+    scope: 'United Kingdom · wild plants', season: 'Flower spikes are reported from June through September in the UK.',
+    highlightMonths: [6, 7, 8, 9], culturalStory: null, accessedAt: '2026-12-03',
+  },
+  {
+    id: 'papaver-rhoeas', scientificName: 'Papaver rhoeas',
+    sourceName: 'Botanical Society of Britain and Ireland', sourceUrl: 'https://fermanagh.bsbi.org/papaver-rhoeas-l',
+    scope: 'County Fermanagh · local flora account', season: 'The county account lists July through October.',
+    highlightMonths: [7, 8, 9, 10], culturalStory: null, accessedAt: '2026-12-03',
+  },
+  {
+    id: 'rudbeckia-hirta', scientificName: 'Rudbeckia hirta',
+    sourceName: 'University of Minnesota Extension', sourceUrl: 'https://extension.umn.edu/garden-and-home/yard-and-garden/lawns-and-landscapes-in-minnesota/rain-gardens',
+    scope: 'Minnesota · regional planting guide', season: 'The regional planting guide gives a June through October flowering window.',
+    highlightMonths: [6, 7, 8, 9, 10], culturalStory: null, accessedAt: '2026-12-03',
+  },
 ];
 // Tür kimliği ve bilimsel ad birlikte uyuşmalı; yakın eşleşme kullanılmaz.
 export function findStoryEvidence(id: string, scientificName: string): StoryEvidence | undefined {
