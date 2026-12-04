@@ -13,38 +13,26 @@ The instructor confirmed that Historical Replay qualifies as WebSocket evidence 
 | GitHub | `.github/workflows/ci.yml`; repo URL in README | PRs #16–#19 merged after CI and acceptance | Final Story integration review |
 | Tests and docs | Both panels, datasource, Deno, Python ETL and Compose CI | Clean candidate installation and browser regression | Publish evidence after review |
 | Custom datasource | `plugins/tugcetopuz-bloomatlasdata-datasource`; typed frontend queries over the signed-in Grafana proxy | PR #16 passed Save & Test and baseline browser DataFrame parity. Expanded World shows all 449 matching observations | Approved demo capture |
-| Superset custom chart | Planned observation-month × continent heatmap from shared BloomAtlas data | Planned for the next development phase | A working custom chart plugin displaying the student's name, with separate acceptance evidence |
+| Superset custom chart | `superset/seasonal-atlas/` registers BloomAtlas Seasonal Observation Atlas with Tuğçe's name, continent × observation-month counts, filters, tooltips and colour scale | Local Superset 4.1.2 frontend build, two matrix tests, PostgreSQL 449-count reconciliation and isolated login page PASS. Chart Picker/Explore browser acceptance NOT TESTED. | Sign in locally; run query, filter and save/reopen the custom chart. Do not claim the bonus before this proof. |
 | Third panel / YouTube | Outside current delivery scope or awaiting publication | NOT TESTED | Instructor rubric and publication decision |
 
 Identify Replay as historical and the candidate dataset as awaiting publication approval in the demo.
 
-## Superset next phase
+## Superset local candidate
 
-Start after the critical Grafana delivery gates. Use a separate
-`feat/bloomatlas-superset-chart` branch, PR and isolated Docker Compose project
-with separate ports and volumes. Build a custom observation-month × continent
-heatmap using BloomAtlas observation counts, with explicit unknown geography
-and the student's name visible in the chart. Label the measure as recorded
-observations.
+The local `codex/bloomatlas-superset-final` branch registers a custom chart in
+Superset 4.1.2. The chart labels its measure as recorded observations and shows
+unknown geography and month explicitly. An aggregate export of the private
+candidate has 449 observations in 266 groups; PostgreSQL returns the same
+total. The frontend build, two model tests and isolated backend setup passed.
+The chart picker, Explore render, filtering and save/reopen still need signed-in
+browser evidence. Data and publication decisions remain local and on HOLD.
+[Setup and acceptance steps](../superset/README.md).
 
-Accept the plugin after a clean independent build and install, chart selection
-in Superset, browser render and student credit, cell totals reconciled against
-the shared data, and empty/error checks. A dashboard assembled with stock
-charts is outside this criterion. Installation and implementation are deferred
-to the next usage window.
+## AI candidate branches
 
-Use the official frontend plugin registration workflow. Choose a stable
-Superset release and verify the Node, package-manager and lockfile requirements
-at that release tag before pinning Compose images. Export only aggregate
-observation-month, continent and count columns from an approved snapshot,
-keeping unknown continent explicit and recording the source snapshot version.
-Start with an openly labelled fixture while rights review is pending.
-[Superset visualization plugin guide](https://superset.apache.org/developer_portal/contributing/howtos/)
-
-For Observation Match AI, start with World Explorer's existing observation and
-species frames. Rank distinct matching observations using covered fields such
-as species, biome, month and region, with self-exclusion, deterministic ties,
-missing-value handling and a simple filtering baseline. Keep this separate
-from Oracle's species-profile ranking. For Oracle, add only sourced profiles
-and evaluate a query split with relevance labels beyond shared genus. Report
-coverage and baseline results alongside precision and rank metrics.
+PR #23 ranks records from World Explorer's Grafana DataFrame and passed its
+targeted tests and offline label-retrieval evaluation. Its browser acceptance
+remains open. PR #24 expands sourced Story content and Oracle baseline/ablation
+tests; Samira's owner review and separate browser acceptance remain open.
+These are draft PRs and their evaluation scores are not ecological accuracy.

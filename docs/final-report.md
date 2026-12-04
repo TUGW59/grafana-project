@@ -1,6 +1,6 @@
 # BloomAtlas — Final project report (candidate release)
 
-SEN0415 Advanced Web Programming · Tuğçe Topuz (World Explorer), Samira Porduğan (Flower Story) · 3 December 2026
+SEN0415 Advanced Web Programming · Tuğçe Topuz (World Explorer), Samira Porduğan (Flower Story) · 5 December 2026
 
 ## 1. Purpose and scope
 
@@ -20,6 +20,30 @@ Bloom Oracle explains weighted matches from named Kew profiles. The original ben
 
 iNaturalist supplies observations/photos; Kew POWO supplies botanical taxonomy profiles; Wikimedia Commons supplies reference images; RESOLVE Ecoregions and Natural Earth support mapping; per-species links support name origins and regional notes. The application's credits are source-linked. The 988 individual publication decisions remain PENDING. The short review index groups them by species, while the full hash-bound ledger retains licence, attribution and content evidence. Metadata agreement leaves visual suitability, exact licence terms and owner distribution decisions for review. Public release, CATS submission and the submitted video depend on those decisions. No instructor bonus score is claimed.
 
+## 5. Local finalization checkpoint
+
+On 5 December, the signed-in Grafana 3605 candidate showed 449 observations
+and 30 species. Filtering Europe returned 153 observations; adding May returned
+12. Observation Trail pagination, Specimen Stage source links, Insights,
+Compare, Flower Story navigation/gallery and a 390 px view were checked in the
+browser. Historical Replay connected over WebSocket, advanced to 16/200 and
+paused. This confirms a historical stream, not live field observations.
+
+The separate local Superset 4.1.2 candidate adds a registered custom chart,
+**BloomAtlas Seasonal Observation Atlas — Tuğçe Topuz**. Its SQL aggregate
+contains 449 recorded observations in 266 continent/month/species/family
+groups. The frontend build, two matrix tests, PostgreSQL reconciliation and
+isolated backend login page passed. Chart Picker, Explore rendering, filters
+and save/reopen remain **NOT TESTED** pending a signed-in browser session.
+Observation month is not evidence of flowering. The candidate lives only on
+local branch `codex/bloomatlas-superset-final`; no GitHub push was made.
+
+Observation Match (draft PR #23) and the expanded Story/Oracle evaluation
+(draft PR #24) retain their code/test evidence but need separate browser
+acceptance. PR #24 also needs Samira's review. Neither PR was merged. The
+source-only local ZIP has a SHA-256 check; the private candidate and rights
+ledger are excluded. CATS and public distribution remain separate HOLD gates.
+
 ## References and reproducibility
 
-Project repository: https://github.com/TUGW59/grafana-project · Technical guides: `README.md`, `docs/architecture-release.md`, `docs/release-attribution.md`, `docs/ai-evaluation.md`, `docs/bonus-evidence.md`. Primary source links and credits are recorded with each private candidate item; candidate JSON is deliberately absent from this report and repository.
+Project repository: https://github.com/TUGW59/grafana-project · Technical guides: `README.md`, `superset/README.md`, `docs/architecture-release.md`, `docs/release-attribution.md`, `docs/ai-evaluation.md`, `docs/bonus-evidence.md`. Primary source links and credits are recorded with each private candidate item; candidate JSON is deliberately absent from this report and repository.
