@@ -2,6 +2,8 @@
 # Node.js and Grafana plugin dependencies
 node_modules/
 dist/
+__pycache__/
+/tmp/
 
 # Temporary and downloaded datasets
 data/raw/

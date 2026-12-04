@@ -1,0 +1,16 @@
+# BloomAtlas Seasonal Observation Atlas
+
+This custom Superset chart groups observations by continent and calendar month. Superset queries a dedicated PostgreSQL dataset, with species and family filters applied before aggregation. Percentages use the filtered total within each continent. Unknown geography and month have their own categories, while a count of zero describes the current snapshot. The chart names the snapshot version and student developer.
+
+## Local setup
+
+1. Check out Apache Superset tag `4.1.2` in a dedicated directory. Use Node `18.19.1` and npm `10.2.4`. Run `bash superset/build-frontend.sh /absolute/path/to/superset-checkout` from the BloomAtlas repository.
+2. Run `python3 superset/export_analytics.py --dataset /path/to/local/package --out /private/path/seasonal.csv`. The exporter checks the package hashes and writes grouped counts. Keep the CSV local while distribution is HOLD.
+3. Run `python3 superset/prepare-local-env.py --csv /private/path/seasonal.csv --assets /absolute/path/to/superset-checkout/superset/static/assets --out /private/path/compose.env`. This creates a private mode-600 file with distinct random local credentials. Keep it outside the repository. To sign in, read `BLOOMATLAS_SUPERSET_PASSWORD` from this file locally; do not paste it into a URL or publish it.
+4. Run `docker compose --project-name bloomatlas-superset -f superset/compose.yaml --env-file /private/path/compose.env up -d --build`. Open `http://127.0.0.1:8088` and sign in as `admin` with the local password. The SQL seed and a separate `superset_meta` database are created when a new analytics volume is initialized. Use a fresh project name to test a new snapshot. The backend image installs the official Superset 4.1.2 PyPI release with the pinned upstream dependencies in `constraints-4.1.2.txt`.
+
+## Acceptance
+
+In Charts, create a chart using the `seasonal_observations` dataset and select **BloomAtlas Seasonal Observation Atlas**. Run the query and compare the total to the exported CSV. Add species and family filters, then verify the resulting counts, percentage denominator, student attribution, and empty state. Save the chart and reopen it to verify query and filter persistence. Keep the database and Grafana stack in separate Compose projects.
+
+Verified locally: the export contains 449 observations in 266 groups; PostgreSQL returns the same aggregate; the frontend compiled with the custom plugin registered; two model tests passed; the Superset 4.1.2 backend responds at `/login/` and its metadata has one analytics connection, one dataset and one admin. Chart picker, Explore query/render, save/reopen and interactive filtering still require signed-in browser acceptance.
