@@ -11,14 +11,15 @@ import { ObservationReplay } from './ObservationReplay';
 import { LiveObservations } from './LiveObservations';
 import { ObservationSummary } from './ObservationSummary';
 import { ObservationComparison } from './ObservationComparison';
+import { CountryCoverage } from './CountryCoverage';
 import { explorerFilterOptions, resolveExplorerView, type ExplorerView } from '../utils/explorerPresentation';
 
 const TRAIL_PAGE_SIZE = 24;
 const REPLAY_LIMIT = 200;
-const names = ['continent', 'biome', 'month', 'species'] as const;
+const names = ['continent', 'country', 'biome', 'month', 'species'] as const;
 export type PreviewFilters = Record<(typeof names)[number], string>;
 interface Props { data: PanelData; width: number; height: number; filters: PreviewFilters; showInsights?: boolean; showComparison?: boolean; showLive?: boolean; apiPort?: number; }
-const labels = ['Continent', 'Biome', 'Observation month', 'Species'];
+const labels = ['Continent', 'Country', 'Biome', 'Observation month', 'Species'];
 const s = {
   root: css`box-sizing:border-box;overflow:auto;background:#f4f3e9;color:#263d31;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;padding:clamp(12px, 2%, 24px);display:flex;flex-direction:column;gap:16px;
     & > *{flex-shrink:0;}
@@ -86,6 +87,7 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
   const observations = useMemo(() => previewObservations(data),[data]);
   const species = useMemo(() => new Map(frameRows(data,'B').map(r => [str(r.id),r])),[data]);
   const options = useMemo(() => frameRows(data,'C'),[data]);
+  const unknownCountryCount = Number(options.find(r => str(r.kind)==='country-unknown-count')?.value) || 0;
   const manifest = options.find(r => str(r.kind)==='manifest');
   const [selectedId, setSelectedId] = useState(() => new URLSearchParams(window.location.search).get('var-observationId') ?? '');
   // Sekme değişimi veriyi, seçilen gözlemi veya Grafana sorgusunu değiştirmez.
@@ -123,7 +125,7 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
         return <label key={name} style={{ fontSize: 14 }}>{labels[i]}<select aria-label={labels[i]} className={s.select} value={value} onChange={e => change(name, e.target.value)} disabled={!ready}>{choices.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>;
       })}<button className={s.button} onClick={() => {
         setTrailOffset(0);
-        locationService.partial({'var-continent':'__all__','var-biome':'__all__','var-month':'__all__','var-species':'__all__'},true);
+        locationService.partial({'var-continent':'__all__','var-country':'__all__','var-biome':'__all__','var-month':'__all__','var-species':'__all__'},true);
       }}>Reset filters</button></div>
       <p style={{marginBottom:0,fontSize:12}}>{observations.length} of {matchingTotal} matching observations · {new Set(observations.map(o => o.speciesId)).size} species shown</p>
       {matchingTotal > observations.length && <p>Map, Trail, Insights and Compare show the first page. Refine filters or use BloomAtlas Data to view all matches.</p>}
@@ -132,8 +134,10 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
       <button type="button" className={s.viewButton} aria-pressed={view === 'explore'} onClick={() => setRequestedView('explore')}>Explore</button>
       {showInsights && <button type="button" className={s.viewButton} aria-pressed={view === 'insights'} onClick={() => setRequestedView('insights')}>Insights</button>}
       {showComparison && <button type="button" className={s.viewButton} aria-pressed={view === 'compare'} onClick={() => setRequestedView('compare')}>Compare</button>}
+      <button type="button" className={s.viewButton} aria-pressed={view === 'coverage'} onClick={() => setRequestedView('coverage')}>Country Coverage</button>
     </nav>
-    {loading ? <p role="status">Loading observations…</p> : failed || !ready ? <p role="alert">Candidate datasource unavailable. Check Grafana query inspector.</p> : !selected ? <p role="status">No observations match these filters. Change continent, biome, month or species, or use Reset filters to explore again.</p> : <>
+    {!loading && !failed && ready && view === 'coverage' && <CountryCoverage data={data} unknownCount={unknownCountryCount} onCountry={code => { change('country', code); setRequestedView('explore'); }} />}
+    {view !== 'coverage' && (loading ? <p role="status">Loading observations…</p> : failed || !ready ? <p role="alert">Candidate datasource unavailable. Check Grafana query inspector.</p> : !selected ? <p role="status">No observations match these filters. Change continent, country, biome, month or species, or use Reset filters to explore again.</p> : <>
       <div className={s.explore} style={{ display: view === 'explore' ? 'grid' : 'none' }}>
       {view === 'explore' && <>
         {replayIds.length < observations.length && <p>Replay uses the {replayIds.length} most recent observations shown.</p>}
@@ -158,7 +162,7 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
         <small>Opens the selected flower&apos;s story in a separate dashboard.</small>
       </div></div></div></section>
       </div>
-    </>}
+    </>)}
     {view === 'explore' && showLive && apiPort && <LiveObservations apiPort={apiPort} />}
     {!loading && !failed && ready && showInsights && <div style={{ display: view === 'insights' ? 'block' : 'none' }}><ObservationSummary observations={observations} /></div>}
     {!loading && !failed && ready && selected && showComparison && <div style={{ display: view === 'compare' ? 'block' : 'none' }}><ObservationComparison observations={observations} selected={selected} scientific={scientific} family={id => str(species.get(id)?.family)} /></div>}

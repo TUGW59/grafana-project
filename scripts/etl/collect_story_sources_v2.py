@@ -52,7 +52,9 @@ def photo(page, method):
     if field('Restrictions'): return None,'restrictions_require_review'
     url,thumb,detail=info.get('url',''),info.get('thumburl',''),info.get('descriptionurl','')
     if not (url.startswith('https://upload.wikimedia.org/') and detail.startswith('https://commons.wikimedia.org/wiki/File:')): return None,'invalid_source_url'
-    if not thumb.startswith('https://upload.wikimedia.org/'):
+    thumb_parts=urlsplit(thumb)
+    valid_thumb=thumb_parts.scheme=='https' and thumb_parts.netloc in ('upload.wikimedia.org','thumb.wikimedia.org') and thumb_parts.path.startswith('/wikipedia/commons/')
+    if not valid_thumb:
         if max(w,h)>2000: return None,'no_preview_for_large_image'
         thumb=url
     return {'fileTitle':title,'filePage':detail,'originalUrl':url,'previewUrl':thumb,'width':w,'height':h,'artist':artist,'credit':field('Credit'),'licenseName':lname,'licenseUrl':lic.replace('http://','https://',1),'discoveredVia':method,'reviewStatus':'manual_review_required','flowerVisible':None,'taxonConfirmedVisually':None},None

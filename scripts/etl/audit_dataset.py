@@ -128,7 +128,7 @@ def check_gallery(g,page):
         issues.append('dimensions_changed_or_missing')
     # Yeni dosya sürümü veya farklı preview URL'si kesin aynı görsel diye kabul edilmez.
     old=urlsplit(g['previewUrl']); new_urls=[info.get('url'),info.get('thumburl')]
-    if not strict_url(g.get('previewUrl'),'upload.wikimedia.org',r'/wikipedia/commons/.+') or not any(u and urlsplit(u).netloc==old.netloc and unquote(urlsplit(u).path)==unquote(old.path) for u in new_urls):
+    if not any(strict_url(g.get('previewUrl'), host, r'/wikipedia/commons/.+') for host in ('upload.wikimedia.org','thumb.wikimedia.org')) or not any(u and urlsplit(u).netloc==old.netloc and unquote(urlsplit(u).path)==unquote(old.path) for u in new_urls):
         issues.append('preview_url_needs_review')
     return dict(speciesId=g['speciesId'],rank=g['rank'],fileTitle=g['fileTitle'],status='hold' if issues else 'metadata_match',issues=issues,licenseUrl=license_url(val('LicenseUrl')) or None,visualReview='pending')
 

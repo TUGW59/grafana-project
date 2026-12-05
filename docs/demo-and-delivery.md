@@ -2,7 +2,7 @@
 
 ## Demo script (about 2 minutes)
 
-1. State that BloomAtlas has two Grafana panel plugins and a private, local candidate dataset (449 observations, 30 species). Do not call the sample complete or approved for public redistribution.
+1. State that BloomAtlas has two Grafana panel plugins and a private, local accepted demo baseline (449 observations, 30 species). A separate 506-observation candidate covers 42 countries; do not present it as browser-accepted or approved for public redistribution.
 2. World Explorer: choose a continent, biome, month and species. Show server query results and one marker or cluster; zoom, select an observation, then show matching Trail, Stage, Insights and Compare. Reset filters.
 3. Replay: Play, Pause after an event, Resume from its offset, complete and Reset. Change a filter during play to confirm the old socket closes. Say “historical observation replay”, not “live observations”.
 4. Open the chosen Flower Story; show photo with attribution, reference gallery, source-linked name origin and regional flowering. Show Bloom Oracle's explanation and its limited benchmark. Return to World Explorer and verify selection/filter context.
@@ -20,6 +20,6 @@ Record the screen only after private photo/license review, or use an explicitly 
 | WebSocket bonus | Historical Replay qualifies per the instructor. README identifies the observations as recorded. Count Replay and optional Live under one bonus. |
 | Expanded live status | Provider polling and browser WebSocket passed; no new event arrived during the expanded acceptance window |
 | Local data evidence | 449 observation and 60 gallery metadata matches |
-| Rights and content decisions | HOLD — 988 pending across observation/photo licences, galleries and Story drafts |
+| Rights and content decisions | HOLD — the older 449-row review had 988 pending; the separate 506-row candidate has 1102 pending decisions in 167 groups. No ACCEPT or distribution approval. |
 | Story owner review for the expanded Oracle adapter and profiles | Pending |
 | CATS delivery, approved screenshots and submitted video | Pending applicable review and submission authorization |

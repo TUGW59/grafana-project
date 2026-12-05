@@ -13,38 +13,29 @@ The instructor confirmed that Historical Replay qualifies as WebSocket evidence 
 | GitHub | `.github/workflows/ci.yml`; repo URL in README | PRs #16–#19 merged after CI and acceptance | Final Story integration review |
 | Tests and docs | Both panels, datasource, Deno, Python ETL and Compose CI | Clean candidate installation and browser regression | Publish evidence after review |
 | Custom datasource | `plugins/tugcetopuz-bloomatlasdata-datasource`; typed frontend queries over the signed-in Grafana proxy | PR #16 passed Save & Test and baseline browser DataFrame parity. Expanded World shows all 449 matching observations | Approved demo capture |
-| Superset custom chart | Planned observation-month × continent heatmap from shared BloomAtlas data | Planned for the next development phase | A working custom chart plugin displaying the student's name, with separate acceptance evidence |
+| Superset custom chart | Local `codex/bloomatlas-superset-final` source checkpoint and a 506-observation private aggregate CSV (295 groups; recorded observation month, not flowering evidence) | Source checkpoint preserved; the 506 CSV was reconciled to its manifest but not loaded into the running Superset database | Source-only push/CI approval, 506 snapshot chart picker, Explore, render, save/reopen and filter browser evidence |
 | Third panel / YouTube | Outside current delivery scope or awaiting publication | NOT TESTED | Instructor rubric and publication decision |
 
 Identify Replay as historical and the candidate dataset as awaiting publication approval in the demo.
 
-## Superset next phase
+## Superset acceptance gate
 
-Start after the critical Grafana delivery gates. Use a separate
-`feat/bloomatlas-superset-chart` branch, PR and isolated Docker Compose project
-with separate ports and volumes. Build a custom observation-month × continent
-heatmap using BloomAtlas observation counts, with explicit unknown geography
-and the student's name visible in the chart. Label the measure as recorded
-observations.
+The local Superset source checkpoint is on `codex/bloomatlas-superset-final`
+with isolated Compose ports and volumes. Its custom observation-month ×
+continent chart uses BloomAtlas observation counts, preserves unknown geography,
+shows the student's name, and labels the measure as recorded observations.
 
 Accept the plugin after a clean independent build and install, chart selection
 in Superset, browser render and student credit, cell totals reconciled against
 the shared data, and empty/error checks. A dashboard assembled with stock
-charts is outside this criterion. Installation and implementation are deferred
-to the next usage window.
+charts is outside this criterion. The 506-row snapshot has not been loaded or
+accepted in the Superset browser.
 
-Use the official frontend plugin registration workflow. Choose a stable
-Superset release and verify the Node, package-manager and lockfile requirements
-at that release tag before pinning Compose images. Export only aggregate
-observation-month, continent and count columns from an approved snapshot,
-keeping unknown continent explicit and recording the source snapshot version.
-Start with an openly labelled fixture while rights review is pending.
+The local 506-observation aggregate export contains 295 groups and a single
+source snapshot/manifest. Keep it private while rights review is pending.
 [Superset visualization plugin guide](https://superset.apache.org/developer_portal/contributing/howtos/)
 
-For Observation Match AI, start with World Explorer's existing observation and
-species frames. Rank distinct matching observations using covered fields such
-as species, biome, month and region, with self-exclusion, deterministic ties,
-missing-value handling and a simple filtering baseline. Keep this separate
-from Oracle's species-profile ranking. For Oracle, add only sourced profiles
-and evaluate a query split with relevance labels beyond shared genus. Report
-coverage and baseline results alongside precision and rank metrics.
+Observation Match reads World Explorer's existing observation and species
+frames. Its evaluation and Oracle's species-profile benchmark remain separate;
+new Türkiye species cannot be claimed as Oracle-ready until the Story owner
+reviews sourced profiles and the combined UI is accepted.

@@ -12,6 +12,13 @@ describe('BloomAtlas frame parity', () => {
   it('rejects malformed payloads instead of inventing rows', () => {
     expect(() => rowsToFrame('gallery', 'E', { rows: [] })).toThrow('items');
   });
+  it('preserves canonical country code and typed coverage counts', () => {
+    const observation = rowsToFrame('observations', 'A', { items: [{ country: 'Turkey', countryCode: 'TR' }] });
+    expect(observation.fields.find(field => field.name === 'countryCode')?.values[0]).toBe('TR');
+    const coverage = rowsToFrame('country-coverage', 'D', { items: [{ iso2: 'TR', observationCount: 2, speciesCount: 1 }] });
+    expect(coverage.fields.find(field => field.name === 'observationCount')?.type).toBe(FieldType.number);
+    expect(coverage.fields.find(field => field.name === 'observationCount')?.values[0]).toBe(2);
+  });
 });
 
 it('rejects malformed rows and invalid numeric fields', () => {

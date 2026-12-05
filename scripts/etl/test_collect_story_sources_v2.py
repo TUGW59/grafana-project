@@ -16,6 +16,11 @@ class Tests(unittest.TestCase):
         self.assertEqual(naming(e,'species')[0]['scope'],'species')
     def test_missing_thumb(self):
         p,r=photo(fixture(),'search'); self.assertIsNone(r); self.assertEqual(p['originalUrl'],p['previewUrl']); self.assertEqual(p['licenseUrl'],'https://creativecommons.org/licenses/by-sa/4.0/')
+    def test_wikimedia_thumbnail_host(self):
+        p=fixture();p['imageinfo'][0]['width']=2500;p['imageinfo'][0]['thumburl']='https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Flower.jpg/1000px-Flower.jpg'
+        row,reason=photo(p,'search');self.assertIsNone(reason);self.assertEqual(row['previewUrl'],p['imageinfo'][0]['thumburl'])
+        p['imageinfo'][0]['thumburl']='https://thumb.wikimedia.org.evil.example/wikipedia/commons/Flower.jpg'
+        self.assertEqual(photo(p,'search')[1],'no_preview_for_large_image')
     def test_tendril(self): self.assertEqual(photo(fixture('File:Spiral tendril.jpg'),'search')[1],'non_flower_title')
     def test_low_resolution(self):
         p=fixture(); p['imageinfo'][0]['width']=599; self.assertEqual(photo(p,'search')[1],'low_resolution')

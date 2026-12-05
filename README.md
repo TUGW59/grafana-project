@@ -63,7 +63,7 @@ export BLOOMATLAS_ADMIN_PASSWORD
 docker compose up
 ```
 
-The three candidate collections are intentionally not in the public repository. See [dataset package](docs/dataset-package.md). The latest local candidate has 30 species and 449 observations. Its publication review is pending. Do not run this alongside another instance using the same ports.
+The candidate collections are intentionally not in the public repository. See [dataset package](docs/dataset-package.md). The accepted local Grafana demo baseline has 30 species and 449 observations; a separate private candidate has 506 observations and 42 represented countries. The newer candidate has not received integrated browser acceptance or publication approval. Do not run this alongside another instance using the same ports.
 
 The first run builds both panels and the BloomAtlas datasource and downloads Grafana.
 
@@ -128,7 +128,7 @@ Notes:
 | AI | Bloom Oracle: weighted nearest-neighbor similarity over family, growth form, climate and native regions, with an explanation for every result and a benchmark against a simple baseline | `plugins/samirapordugan-bloomatlasstory-panel/src/utils/bloomOracle.ts`, `oracleBenchmark.ts`, `docs/ai-evaluation.md` |
 | WebSocket | **Historical Replay** streams recorded observations directly from the Deno API to World Explorer. The instructor confirmed this is sufficient for the WebSocket bonus. The opt-in iNaturalist Live feed is additional evidence for the same criterion. Count the bonus once. | `api/src/replay.ts`, `api/src/live.ts`, World Explorer |
 | Custom Data Source | BloomAtlas Data supplies typed Grafana queries over the signed-in proxy. This is a separate bonus. A Data Source hop is optional for WebSocket eligibility. | `plugins/tugcetopuz-bloomatlasdata-datasource` |
-| Superset custom chart | Planned for the next development phase. A custom observation-month × continent heatmap will use the shared BloomAtlas data and display the student's name inside the chart. A dashboard built with stock Superset charts does not qualify. | [Bonus evidence and acceptance plan](docs/bonus-evidence.md#superset-next-phase) |
+| Superset custom chart | A separate local source checkpoint implements the custom observation-month × continent chart and displays the student's name. The 506-observation aggregate export is prepared; loading and browser acceptance for that snapshot remain pending. | [Bonus evidence and acceptance gate](docs/bonus-evidence.md#superset-acceptance-gate) |
 | Tests | GitHub Actions checks both panels, BloomAtlas Data, the Deno API, shared contracts, ETL and Compose configuration. | `.github/workflows/ci.yml` |
 | GitHub | Public repository with pull requests | https://github.com/TUGW59/grafana-project |
 | Documentation | This README | `README.md` |

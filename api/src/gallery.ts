@@ -21,7 +21,8 @@ export function validGalleryRow(row: unknown): row is GalleryRow {
     && typeof r.rank === 'number' && Number.isInteger(r.rank) && r.rank >= 1 && r.rank <= 2
     && typeof r.width === 'number' && Number.isInteger(r.width) && r.width >= 600
     && typeof r.height === 'number' && Number.isInteger(r.height) && r.height >= 600
-    && httpsHost(r.previewUrl, 'upload.wikimedia.org', '/wikipedia/commons/')
+    && (httpsHost(r.previewUrl, 'upload.wikimedia.org', '/wikipedia/commons/')
+      || httpsHost(r.previewUrl, 'thumb.wikimedia.org', '/wikipedia/commons/'))
     && httpsHost(r.filePage, 'commons.wikimedia.org', '/wiki/File:')
     && !!license && typeof r.licenseUrl === 'string' && r.licenseUrl.replace(/\/$/, '') === expected;
 }

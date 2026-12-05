@@ -5,5 +5,6 @@ it('uses dashboard UID and preserves exact observation and encoded filters', () 
   expect(url.searchParams.get('var-flowerId')).toBe('test-plant');
   expect(url.searchParams.get('var-observationId')).toBe('inat-1');
   expect(url.searchParams.get('var-biome')).toBe('A, B & C');
+  expect(url.searchParams.get('var-country')).toBe('__all__');
   expect(url.searchParams.get('var-month')).toBe('__all__');
 });

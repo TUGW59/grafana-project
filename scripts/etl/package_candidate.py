@@ -105,12 +105,10 @@ def extend_observations(baseline_dir, enrichment_dir, parent, additions=None):
     with tempfile.TemporaryDirectory(prefix='bloomatlas-snapshot-') as working:
         path = Path(working)/'snapshot.json'
         path.write_text(json.dumps(baseline, ensure_ascii=False) + '\n', encoding='utf-8')
-        story_path, gallery_path = baseline_dir/'name-origins.json', baseline_dir/'gallery.json'
-        if additions:
-            story_path, gallery_path = Path(working)/'stories.json', Path(working)/'gallery.json'
-            for output, content in ((story_path, stories), (gallery_path, gallery)):
-                content['dataVersion'] = manifest['dataVersion']
-                output.write_text(json.dumps(content, ensure_ascii=False) + '\n', encoding='utf-8')
+        story_path, gallery_path = Path(working)/'stories.json', Path(working)/'gallery.json'
+        for output, content in ((story_path, stories), (gallery_path, gallery)):
+            content['dataVersion'] = manifest['dataVersion']
+            output.write_text(json.dumps(content, ensure_ascii=False) + '\n', encoding='utf-8')
         return pack(path, story_path, gallery_path, parent)
 
 
