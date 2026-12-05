@@ -96,7 +96,10 @@ def build(args):
             raise ValueError('Output cannot be inside the candidate package')
         payload, proof = read_release(args, commit)
     tree = subprocess.check_output(['git', 'rev-parse', commit + '^{tree}'], text=True).strip()
-    optional = subprocess.check_output(['git', 'ls-tree', '--name-only', commit, '--', 'superset'], text=True).splitlines()
+    # Include the public country contract when present, without collecting
+    # unapproved data/reference/*.candidate.json drafts into a source bundle.
+    optional = subprocess.check_output(['git', 'ls-tree', '--name-only', commit, '--',
+                                        'superset', 'data/reference/countries.v1.json'], text=True).splitlines()
     archive = subprocess.check_output(['git', 'archive', '--format=tar', commit, '--', *SOURCE_PATHS, *optional])
     manifest = dict(proof, schemaVersion=1, sourceCommit=commit, sourceTree=tree,
                     files={})
