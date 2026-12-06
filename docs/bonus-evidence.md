@@ -20,6 +20,8 @@ Identify Replay as historical and the candidate dataset as awaiting publication 
 
 ## Superset local candidate
 
+**6 December 538 staging acceptance:** In the signed-in Superset UI, the BloomAtlas Seasonal Observation Atlas custom chart was selected for dataset `seasonal_observations_538_staging`, rendered 538 recorded observations, filtered `Vitex agnus-castus` to 4, and saved as `BloomAtlas Seasonal Atlas — 538 candidate (staging)` (chart ID 2). PostgreSQL reported 322 staging groups totaling 538; the original table remained at 266 groups/449. Save was confirmed; reopen was not tested in this pass. This is private candidate evidence, not a publication decision.
+
 The local `codex/bloomatlas-superset-final` branch registers a custom chart in
 Superset 4.1.2. The chart labels its measure as recorded observations and shows
 unknown geography and month explicitly. An aggregate export of the private

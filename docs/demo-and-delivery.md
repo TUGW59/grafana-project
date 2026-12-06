@@ -2,7 +2,9 @@
 
 ## Demo script (about 2 minutes)
 
-1. State that BloomAtlas has two Grafana panel plugins and a private, local candidate dataset (449 observations, 30 species). Do not call the sample complete or approved for public redistribution.
+1. State that BloomAtlas has two Grafana panel plugins. The established release candidate has 449 observations/30 species; a separate private staging candidate has 538 observations/38 species. Neither is approved for public redistribution.
+
+For a local 538 staging demo, use isolated Grafana `http://127.0.0.1:3608` and Superset `http://127.0.0.1:8088/explore/?datasource_type=table&datasource_id=2`. Show World 538/38, Türkiye 55/11, a Vitex Story transition, then the seasonal chart 538 total and Vitex filter 4. Disclose that Story-to-World country return and new Story botanical/cultural sections await Samira review. The 449 baseline and rights gate remain separate.
 2. World Explorer: choose a continent, biome, month and species. Show server query results and one marker or cluster; zoom, select an observation, then show matching Trail, Stage, Insights and Compare. Reset filters.
 3. Replay: Play, Pause after an event, Resume from its offset, complete and Reset. Change a filter during play to confirm the old socket closes. Say “historical observation replay”, not “live observations”.
 4. Open the chosen Flower Story; show photo with attribution, reference gallery, source-linked name origin and regional flowering. Show Bloom Oracle's explanation and its limited benchmark. Return to World Explorer and verify selection/filter context.

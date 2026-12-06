@@ -46,4 +46,8 @@ ledger are excluded. CATS and public distribution remain separate HOLD gates.
 
 ## References and reproducibility
 
+### 6 December 2026 private staging addendum
+
+An isolated Grafana instance rendered the 538-observation/38-species candidate; Türkiye filtering showed 55 observations/11 species. A new Vitex observation opened Flower Story with photo, source links and name origin. The back link dropped `var-country=TR`, and the new botanical/cultural sections still displayed missing-content states; both are in Samira's existing handoff. In Superset, a separate staging table contained 322 aggregate groups totaling 538. The custom chart rendered, a Vitex filter returned 4 observations, and chart ID 2 was saved. The original analytics table remained at 266 groups/449. Reopen was not checked in this pass. All 1190 rights/content decisions remain PENDING; this addendum does not authorize distribution.
+
 Project repository: https://github.com/TUGW59/grafana-project · Technical guides: `README.md`, `superset/README.md`, `docs/architecture-release.md`, `docs/release-attribution.md`, `docs/ai-evaluation.md`, `docs/bonus-evidence.md`. Primary source links and credits are recorded with each private candidate item; candidate JSON is deliberately absent from this report and repository.
