@@ -4,7 +4,9 @@ import base64
 import json
 import os
 from pathlib import Path
+import re
 import time
+import unicodedata
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
@@ -62,6 +64,25 @@ def get_pages(base, endpoint, **filters):
             return rows
 
 
+def check_observations(actual, expected):
+    reference = json.loads((Path(__file__).resolve().parents[2]/'data/reference/countries.v1.json').read_text())
+    aliases = {}
+    def key(value):
+        return re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', value).strip()).lower()
+    for country in reference['countries']:
+        for alias in (country['iso2'], country['iso3'], country['displayNameEn'], country['displayNameTr'], *country['verifiedAliases']):
+            normalized = key(alias)
+            require(normalized not in aliases or aliases[normalized] == country['iso2'], 'Ambiguous country reference alias')
+            aliases[normalized] = country['iso2']
+    require(all('countryCode' in row for row in actual), 'Observation countryCode missing')
+    original_rows = [{k: v for k, v in row.items() if k != 'countryCode'} for row in actual]
+    require(sorted(original_rows, key=lambda x: x['id']) == sorted(expected, key=lambda x: x['id']), 'Observation payload mismatch')
+    for row in actual:
+        country = row.get('country')
+        code = aliases.get(key(country)) if country else None
+        require(row['countryCode'] == code, 'Observation countryCode mismatch: ' + row['id'])
+
+
 def api_checks(base, dataset):
     s = json.loads((dataset/'bloomatlas.json').read_text())
     stories = json.loads((dataset/'name-origins.json').read_text())
@@ -74,7 +95,7 @@ def api_checks(base, dataset):
     require(meta['counts']=={k:manifest['counts'][k] for k in ('species','observations')}, 'Metadata count mismatch')
     observations = get_pages(base, 'observations')
     species = get_pages(base, 'species')
-    require(sorted(observations,key=lambda x:x['id'])==sorted(s['observations'],key=lambda x:x['id']), 'Observation payload mismatch')
+    check_observations(observations, s['observations'])
     require(sorted(species,key=lambda x:x['id'])==sorted(s['species'],key=lambda x:x['id']), 'Species payload mismatch')
     sample = observations[0]
     filters = {k:sample[field] for k,field in [('continent','continent'),('biome','biome'),('month','observationMonth'),('speciesId','speciesId')] if sample.get(field) is not None}
@@ -94,7 +115,7 @@ def api_checks(base, dataset):
     for endpoint, rows in [('stories',story_rows['items']),('gallery',gallery_rows['items'])]:
         wanted=[r for r in rows if r['speciesId']==sample['speciesId']]
         require(get(base,'/v1/'+endpoint+'/'+quote(sample['speciesId'],safe=''))['items']==wanted,'Detail route mismatch: '+endpoint)
-    print('[OK] Runtime API: health, metadata, exact observations/species, combined filter, error, manifest, story and gallery detail')
+    print('[OK] Runtime API: health, metadata, exact observations/species, country codes, combined filter, error, manifest, story and gallery detail')
     return s,options,story_rows['items'],gallery_rows['items'],filters,expected
 
 
