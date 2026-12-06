@@ -15,15 +15,17 @@ export function validGalleryRow(row: unknown): row is GalleryRow {
   if (!row || typeof row !== 'object') { return false; }
   const r = row as Record<string, unknown>;
   const license = typeof r.licenseName === 'string' ? /^CC BY(-SA)? (2\.0|2\.5|3\.0|4\.0)$/.exec(r.licenseName) : null;
-  const expected = license ? `https://creativecommons.org/licenses/${license[1] ? 'by-sa' : 'by'}/${license[2]}` : '';
+  const cc0 = r.licenseName === 'CC0 1.0';
+  const expected = license ? `https://creativecommons.org/licenses/${license[1] ? 'by-sa' : 'by'}/${license[2]}` : cc0 ? 'https://creativecommons.org/publicdomain/zero/1.0' : '';
   return ['speciesId', 'scientificName', 'fileTitle', 'artist', 'credit'].every(k => typeof r[k] === 'string' && String(r[k]).trim().length > 0)
     && r.status === 'metadata_shortlisted_pending_visual_review'
     && typeof r.rank === 'number' && Number.isInteger(r.rank) && r.rank >= 1 && r.rank <= 2
     && typeof r.width === 'number' && Number.isInteger(r.width) && r.width >= 600
     && typeof r.height === 'number' && Number.isInteger(r.height) && r.height >= 600
-    && httpsHost(r.previewUrl, 'upload.wikimedia.org', '/wikipedia/commons/')
+    && (httpsHost(r.previewUrl, 'upload.wikimedia.org', '/wikipedia/commons/')
+      || httpsHost(r.previewUrl, 'thumb.wikimedia.org', '/wikipedia/commons/'))
     && httpsHost(r.filePage, 'commons.wikimedia.org', '/wiki/File:')
-    && !!license && typeof r.licenseUrl === 'string' && r.licenseUrl.replace(/\/$/, '') === expected;
+    && (!!license || cc0) && typeof r.licenseUrl === 'string' && r.licenseUrl.replace(/\/$/, '') === expected;
 }
 interface GalleryDataset { dataVersion: string; status: string; items: GalleryRow[]; }
 export function validateGallery(dataset: GalleryDataset, species: ReadonlyArray<{ id: string; scientificName: string }>) {

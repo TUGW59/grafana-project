@@ -4,6 +4,7 @@ import {
   type Species,
   validateSnapshot,
 } from '../../packages/contracts/mod.ts';
+import { countryCoverage, normalizeCountry } from './countries.ts';
 
 export type ApiHandler = (request: Request) => Response;
 
@@ -53,6 +54,7 @@ export function createApp(snapshot: BloomAtlasSnapshot): ApiHandler {
   const observations: Observation[] = [...snapshot.observations].sort((a, b) => a.id.localeCompare(b.id));
   const speciesById = new Map(species.map((item) => [item.id, item]));
   const dataVersion = snapshot.manifest.dataVersion;
+  const coverage = countryCoverage(observations);
 
   return (request: Request): Response => {
     const url = new URL(request.url);
@@ -70,6 +72,14 @@ export function createApp(snapshot: BloomAtlasSnapshot): ApiHandler {
         counts: { species: species.length, observations: observations.length },
       });
     }
+    if (path === '/v1/country-coverage') {
+      return json({ mode: snapshot.manifest.mode, dataVersion, scopeCountries: coverage.items.length,
+        representedCountries: coverage.representedCountries,
+        unrepresentedCountries: coverage.unrepresentedCountries,
+        knownCountryObservations: coverage.knownCountryObservations,
+        unknownCountryObservations: coverage.unknownCountryObservations,
+        items: coverage.items });
+    }
     if (path === '/v1/filters') {
       const unique = (items: Array<string | null>) =>
         [...new Set(items.filter((x): x is string => typeof x === 'string' && x.length > 0))].sort();
@@ -77,6 +87,7 @@ export function createApp(snapshot: BloomAtlasSnapshot): ApiHandler {
         mode: snapshot.manifest.mode,
         continents: unique(observations.map((x) => x.continent)),
         biomes: unique(observations.map((x) => x.biome)),
+        countries: coverage.items.filter(x => x.observationCount > 0).map(x => ({ iso2: x.iso2, label: x.displayNameEn })),
         months: [...new Set(observations.map((x) => x.observationMonth)
           .filter((x): x is number => typeof x === 'number'))].sort((a, b) => a - b),
         species: species.map((x) => ({ id: x.id, scientificName: x.scientificName })),
@@ -119,12 +130,18 @@ export function createApp(snapshot: BloomAtlasSnapshot): ApiHandler {
         month = Number(rawMonth);
       }
       const continent = filterValue('continent');
+      const countryInput = filterValue('country');
+      const country = countryInput && countryInput !== '__unknown__' ? normalizeCountry(countryInput) : null;
+      if (countryInput && countryInput !== '__unknown__' && !country) {
+        return error('INVALID_COUNTRY', 'country must be a reviewed country code or exact alias', 400);
+      }
       const biome = filterValue('biome');
       const speciesId = filterValue('speciesId');
       const observationId = filterValue('observationId');
       const focusId = filterValue('focusId');
       const items = observations.filter((x) =>
         (!continent || x.continent === continent) &&
+        (!countryInput || (countryInput === '__unknown__' ? !normalizeCountry(x.country) : normalizeCountry(x.country)?.iso2 === country?.iso2)) &&
         (!biome || x.biome === biome) &&
         (!speciesId || x.speciesId === speciesId) &&
         (!observationId || x.id === observationId) &&
@@ -137,8 +154,8 @@ export function createApp(snapshot: BloomAtlasSnapshot): ApiHandler {
         dataVersion,
         ...page,
         items: url.searchParams.get('includeTotal') === 'true'
-          ? page.items.map((item) => ({ ...item, matchingTotal: page.total }))
-          : page.items,
+          ? page.items.map((item) => ({ ...item, countryCode: normalizeCountry(item.country)?.iso2 ?? null, matchingTotal: page.total }))
+          : page.items.map((item) => ({ ...item, countryCode: normalizeCountry(item.country)?.iso2 ?? null })),
       });
     }
     return error('NOT_FOUND', 'Endpoint not found', 404);

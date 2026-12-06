@@ -3,7 +3,7 @@ import { finiteNum, frameRows, str } from './frameRows';
 
 export interface PreviewObservation {
   id: string; speciesId: string; latitude: number; longitude: number;
-  country: string; continent: string; biome: string; observedAt: string;
+  country: string; countryCode?: string; continent: string; biome: string; observedAt: string; observationMonth?: number;
   photoUrl: string; photoLicense: string; photoAttribution: string; observer: string;
   observationLicense: string; sourceUrl: string; photoSourceUrl: string; ecoregion: string;
 }
@@ -28,6 +28,6 @@ export function previewObservations(data: PanelData): PreviewObservation[] {
       return [];
     }
     seen.add(id);
-    return [{ id, speciesId, latitude, longitude, country:str(row.country), continent:str(row.continent), biome:str(row.biome), observedAt:str(row.observedAt), photoUrl:sourceLink(row.photoUrl,'image'), photoLicense:str(row.photoLicense), photoAttribution:str(row.photoAttribution), observer:str(row.observer), observationLicense:str(row.observationLicense), sourceUrl:sourceLink(row.sourceUrl,'observation'), photoSourceUrl:sourceLink(row.photoSourceUrl,'photo'), ecoregion:str(row.ecoregion) }];
+    return [{ id, speciesId, latitude, longitude, country:str(row.country), countryCode:str(row.countryCode), continent:str(row.continent), biome:str(row.biome), observedAt:str(row.observedAt), observationMonth:finiteNum(row.observationMonth) ?? undefined, photoUrl:sourceLink(row.photoUrl,"image"), photoLicense:str(row.photoLicense), photoAttribution:str(row.photoAttribution), observer:str(row.observer), observationLicense:str(row.observationLicense), sourceUrl:sourceLink(row.sourceUrl,"observation"), photoSourceUrl:sourceLink(row.photoSourceUrl,"photo"), ecoregion:str(row.ecoregion) }];
   });
 }

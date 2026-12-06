@@ -109,7 +109,11 @@ def plain(value):
 
 def license_url(value):
     p=urlsplit(str(value or ''))
-    if p.scheme not in ('http','https') or p.netloc != 'creativecommons.org' or not re.fullmatch(r'/licenses/by(?:-sa)?/(?:2\.0|2\.5|3\.0|4\.0)/?',p.path):
+    if p.scheme not in ('http','https') or p.netloc != 'creativecommons.org' or p.query or p.fragment:
+        return ''
+    if p.path in ('/publicdomain/zero/1.0', '/publicdomain/zero/1.0/', '/publicdomain/zero/1.0/deed.en', '/publicdomain/zero/1.0/deed.en/'):
+        return 'https://creativecommons.org/publicdomain/zero/1.0'
+    if not re.fullmatch(r'/licenses/by(?:-sa)?/(?:2\.0|2\.5|3\.0|4\.0)/?',p.path):
         return ''
     return 'https://creativecommons.org'+p.path.rstrip('/')
 
@@ -120,7 +124,10 @@ def check_gallery(g,page):
     def val(k): return (meta.get(k) or {}).get('value','')
     if page.get('missing') is True or page.get('title') != g['fileTitle']:
         issues.append('file_missing_or_title_changed')
-    if not license_url(g.get('licenseUrl')) or license_url(val('LicenseUrl')) != license_url(g.get('licenseUrl')) or plain(val('LicenseShortName')) != g['licenseName']:
+    source_license_name = plain(val('LicenseShortName'))
+    if source_license_name == 'CC0' and license_url(val('LicenseUrl')) == 'https://creativecommons.org/publicdomain/zero/1.0':
+        source_license_name = 'CC0 1.0'
+    if not license_url(g.get('licenseUrl')) or license_url(val('LicenseUrl')) != license_url(g.get('licenseUrl')) or source_license_name != g['licenseName']:
         issues.append('license_changed_or_missing')
     if not plain(val('Artist')) or plain(val('Artist')) != plain(g.get('artist')) or plain(val('Credit')) != plain(g.get('credit')):
         issues.append('credit_changed_or_missing')
@@ -128,7 +135,7 @@ def check_gallery(g,page):
         issues.append('dimensions_changed_or_missing')
     # Yeni dosya sürümü veya farklı preview URL'si kesin aynı görsel diye kabul edilmez.
     old=urlsplit(g['previewUrl']); new_urls=[info.get('url'),info.get('thumburl')]
-    if not strict_url(g.get('previewUrl'),'upload.wikimedia.org',r'/wikipedia/commons/.+') or not any(u and urlsplit(u).netloc==old.netloc and unquote(urlsplit(u).path)==unquote(old.path) for u in new_urls):
+    if not any(strict_url(g.get('previewUrl'), host, r'/wikipedia/commons/.+') for host in ('upload.wikimedia.org','thumb.wikimedia.org')) or not any(u and urlsplit(u).netloc==old.netloc and unquote(urlsplit(u).path)==unquote(old.path) for u in new_urls):
         issues.append('preview_url_needs_review')
     return dict(speciesId=g['speciesId'],rank=g['rank'],fileTitle=g['fileTitle'],status='hold' if issues else 'metadata_match',issues=issues,licenseUrl=license_url(val('LicenseUrl')) or None,visualReview='pending')
 

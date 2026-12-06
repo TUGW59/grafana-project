@@ -13,22 +13,22 @@ The instructor confirmed that Historical Replay qualifies as WebSocket evidence 
 | GitHub | `.github/workflows/ci.yml`; repo URL in README | PRs #16–#19 merged after CI and acceptance | Final Story integration review |
 | Tests and docs | Both panels, datasource, Deno, Python ETL and Compose CI | Clean candidate installation and browser regression | Publish evidence after review |
 | Custom datasource | `plugins/tugcetopuz-bloomatlasdata-datasource`; typed frontend queries over the signed-in Grafana proxy | PR #16 passed Save & Test and baseline browser DataFrame parity. Expanded World shows all 449 matching observations | Approved demo capture |
-| Superset custom chart | `superset/seasonal-atlas/` registers BloomAtlas Seasonal Observation Atlas with Tuğçe's name, continent × observation-month counts, filters, tooltips and colour scale | Local Superset 4.1.2 frontend build, two matrix tests, PostgreSQL 449-count reconciliation and isolated login page PASS. Chart Picker/Explore browser acceptance NOT TESTED. | Sign in locally; run query, filter and save/reopen the custom chart. Do not claim the bonus before this proof. |
+| Superset custom chart | `superset/seasonal-atlas/` registers BloomAtlas Seasonal Observation Atlas with Tuğçe's name, continent × observation-month counts, filters, tooltips and colour scale | Signed-in chart picker, Explore render, 538 total, Vitex filter to 4, chart ID 2 reopen, and draft dashboard ID 2 render PASS on staging dataset; 449 baseline preserved. | Save and verify the final unfiltered chart view before submission. |
 | Third panel / YouTube | Outside current delivery scope or awaiting publication | NOT TESTED | Instructor rubric and publication decision |
 
 Identify Replay as historical and the candidate dataset as awaiting publication approval in the demo.
 
 ## Superset local candidate
 
-**6 December 538 staging acceptance:** In the signed-in Superset UI, the BloomAtlas Seasonal Observation Atlas custom chart was selected for dataset `seasonal_observations_538_staging`, rendered 538 recorded observations, filtered `Vitex agnus-castus` to 4, and saved as `BloomAtlas Seasonal Atlas — 538 candidate (staging)` (chart ID 2). PostgreSQL reported 322 staging groups totaling 538; the original table remained at 266 groups/449. Save was confirmed; reopen was not tested in this pass. This is private candidate evidence, not a publication decision.
+**6 December 538 staging acceptance:** In the signed-in Superset UI, the BloomAtlas Seasonal Observation Atlas custom chart was selected for dataset `seasonal_observations_538_staging`, rendered 538 recorded observations, filtered `Vitex agnus-castus` to 4, and saved as chart ID 2. It was reopened with the filter and rendered 4; private draft dashboard ID 2 rendered the chart. PostgreSQL reported 322 staging groups totaling 538; the original table remained at 266 groups/449. The filter was removed in Explore, but browser access ended before the unfiltered chart state could be saved and verified; chart ID 2 may reopen filtered. This is private candidate evidence, not a publication decision.
 
 The local `codex/bloomatlas-superset-final` branch registers a custom chart in
 Superset 4.1.2. The chart labels its measure as recorded observations and shows
 unknown geography and month explicitly. An aggregate export of the private
 candidate has 449 observations in 266 groups; PostgreSQL returns the same
 total. The frontend build, two model tests and isolated backend setup passed.
-The chart picker, Explore render, filtering and save/reopen still need signed-in
-browser evidence. Data and publication decisions remain local and on HOLD.
+The chart picker, Explore render, filtering and reopen now have signed-in
+browser evidence for the 538 staging dataset. Final unfiltered save and publication remain on HOLD.
 [Setup and acceptance steps](../superset/README.md).
 
 ## AI candidate branches

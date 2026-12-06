@@ -34,7 +34,7 @@ The separate local Superset 4.1.2 candidate adds a registered custom chart,
 contains 449 recorded observations in 266 continent/month/species/family
 groups. The frontend build, two matrix tests, PostgreSQL reconciliation and
 isolated backend login page passed. Chart Picker, Explore rendering, filters
-and save/reopen remain **NOT TESTED** pending a signed-in browser session.
+and save/reopen were initially **NOT TESTED**; the 538 staging acceptance below supersedes this status.
 Observation month is not evidence of flowering. The candidate lives only on
 local branch `codex/bloomatlas-superset-final`; no GitHub push was made.
 
@@ -48,6 +48,8 @@ ledger are excluded. CATS and public distribution remain separate HOLD gates.
 
 ### 6 December 2026 private staging addendum
 
-An isolated Grafana instance rendered the 538-observation/38-species candidate; Türkiye filtering showed 55 observations/11 species. A new Vitex observation opened Flower Story with photo, source links and name origin. The back link dropped `var-country=TR`, and the new botanical/cultural sections still displayed missing-content states; both are in Samira's existing handoff. In Superset, a separate staging table contained 322 aggregate groups totaling 538. The custom chart rendered, a Vitex filter returned 4 observations, and chart ID 2 was saved. The original analytics table remained at 266 groups/449. Reopen was not checked in this pass. All 1190 rights/content decisions remain PENDING; this addendum does not authorize distribution.
+An isolated Grafana instance rendered the 538-observation/38-species candidate; Türkiye filtering showed 55 observations/11 species. A new Vitex observation opened Flower Story with photo, source links and name origin. The back link dropped `var-country=TR`, and the new botanical/cultural sections still displayed missing-content states; both are in Samira's existing handoff. In Superset, a separate staging table contained 322 aggregate groups totaling 538. The custom chart rendered, a Vitex filter returned 4 observations, chart ID 2 reopened, and draft dashboard ID 2 rendered. The original analytics table remained at 266 groups/449. Browser access ended before the unfiltered chart state was saved and verified; chart ID 2 may reopen filtered. All 1190 rights/content decisions remain PENDING; this addendum does not authorize distribution.
+
+The later immutable private 38/538 revision changes four gallery ranks and seven directly sourced name-origin drafts. Targeted review reused unchanged evidence: 75/76 gallery metadata checks match; the Rosa rugosa author field conflicts with Commons, Iris rank 2 attribution remains under review, and 13 name-origin claims still need editorial review. The original 538 visual candidate is retained as rollback and demo evidence. The revised package is not a public or CATS deliverable until its manifest-bound rights review and focused acceptance pass.
 
 Project repository: https://github.com/TUGW59/grafana-project · Technical guides: `README.md`, `superset/README.md`, `docs/architecture-release.md`, `docs/release-attribution.md`, `docs/ai-evaluation.md`, `docs/bonus-evidence.md`. Primary source links and credits are recorded with each private candidate item; candidate JSON is deliberately absent from this report and repository.
