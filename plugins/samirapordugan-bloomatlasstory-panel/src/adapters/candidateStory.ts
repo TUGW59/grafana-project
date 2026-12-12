@@ -25,7 +25,7 @@ export function candidateObservation(row: Row): Observation | undefined {
 export function worldReturnUrl(search: string, observationId: string): string {
   const input = new URLSearchParams(search);
   const output = new URLSearchParams();
-  for (const key of ['continent', 'biome', 'month', 'species']) {
+  for (const key of ['continent', 'country', 'biome', 'month', 'species']) {
     output.set('var-' + key, input.get('var-' + key) || '__all__');
   }
   if (observationId) { output.set('var-observationId', observationId); }
