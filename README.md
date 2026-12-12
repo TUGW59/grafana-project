@@ -49,45 +49,24 @@ flowchart LR
 
 Requirements: Docker Desktop (on Windows with WSL 2) and an internet connection for the first run.
 
-Clone the project and validate your local candidate package before starting.
-The package stays outside the repository.
-
 ```bash
-cd /absolute/path/to/grafana-project
-# A separately provisioned, validated local candidate dataset is required.
-export BLOOMATLAS_DATASET_DIR=/absolute/private/dataset-directory
-deno run --allow-read="$BLOOMATLAS_DATASET_DIR" api/src/preview.ts --dataset-dir "$BLOOMATLAS_DATASET_DIR" --check
-export BLOOMATLAS_UID=$(id -u) BLOOMATLAS_GID=$(id -g)
-read -rs -p "Local Grafana admin password: " BLOOMATLAS_ADMIN_PASSWORD; echo
-export BLOOMATLAS_ADMIN_PASSWORD
+git clone https://github.com/TUGW59/grafana-project.git
+cd grafana-project
 docker compose up
 ```
 
-The private candidate collections are intentionally absent from the public repository. See [dataset package](docs/dataset-package.md). The accepted local baseline has 30 species and 449 observations; a later private candidate has 38 species and 538 observations. Both require separate rights review before distribution. Do not run this alongside another instance using the same ports.
-
-The first run builds both panels and the BloomAtlas datasource and downloads Grafana.
-
-The root Compose profile copies the public provisioning and dashboard files into isolated readable volumes before Grafana starts. When modifying those public files later, recreate only the target project's provisioning service (`docker compose up -d --force-recreate provisioning`) and restart its Grafana service. Never remove volumes to fix permissions.
+The first run builds the two panels and the BloomAtlas Data source and downloads Grafana, which takes a few minutes. Then open:
 
 - World Explorer: http://localhost:3400/d/bloomatlas-world-preview
 - Flower Story: http://localhost:3400/d/bloomatlas-story-preview
 
-The default dashboards use BloomAtlas Data and retrieve all matching
-observations from the candidate package. Sign in as `admin` for dashboard
-queries and for **Save & test** in Connections → Data sources → BloomAtlas Data.
-Infinity remains available in Explore. Set `BLOOMATLAS_DASHBOARD_DATASOURCE=infinity`
-to provision dashboards with Infinity's bounded World view. Anonymous Grafana
-access is off by default.
+Dashboards open without logging in. To edit panels or use **Save & test** on BloomAtlas Data, sign in as `admin` / `admin`.
 
-Stop with `Ctrl+C`, then `docker compose down` (while the environment variables remain set). Unset the local password afterwards.
+Stop with `Ctrl+C`, then `docker compose down`. Ports 3400 (Grafana) and 18183 (API) must be free; the WebSocket replay only works on these ports.
 
-Ports 3400 (Grafana) and 18183 (API) must be free by default. For an isolated instance, set different `BLOOMATLAS_GRAFANA_PORT` and `BLOOMATLAS_API_PORT` values and use a separate Compose project name. Provisioning supplies the API port to the local Replay and Live panels. See [runtime validation](docs/runtime-validation.md).
+The data package is in `data/release/` (38 species, 536 observations). To use another package, set `BLOOMATLAS_DATASET_DIR` to its absolute path. Set `BLOOMATLAS_LIVE=1` before startup for the optional live iNaturalist activity feed.
 
-Set `BLOOMATLAS_LIVE=1` before startup to enable opt-in iNaturalist activity.
-The local API polls eligible observations for the catalogue’s iNaturalist taxa
-once per minute, backs off on failure and sends counts and timestamps to World
-Explorer over WebSocket. Historical Replay continues to use the selected
-snapshot records. The live feed is independent of the World Explorer filters.
+---
 
 ## How to use
 
@@ -115,6 +94,8 @@ Notes:
 
 - Observation dates are not used as flowering evidence.
 - Traditional uses are shown as they were recorded in the sources. Nothing in BloomAtlas is medical advice.
+- All observations and photos are CC0 or CC BY and all gallery images are CC BY, CC BY-SA or CC0. We share them with their credit and licence, as these licences allow. The "candidate" labels in the panels come from our internal content review.
+- Release record, licence checks and approval: [docs/data-release.md](docs/data-release.md)
 
 ---
 
@@ -134,8 +115,6 @@ Notes:
 | Documentation | This README | `README.md` |
 | Good code | TypeScript types, separate adapters, components and utils, shared contracts, lint and typecheck in CI | whole repository |
 | YouTube | Demo publication pending approval | [Demo and delivery checklist](docs/demo-and-delivery.md) |
-
-**Local 538 staging acceptance (6 December 2026):** The private 38-species/538-observation candidate rendered in isolated Grafana at `127.0.0.1:3608`; Türkiye selected 55 observations across 11 species. Superset dataset `seasonal_observations_538_staging` has 322 groups totaling 538. The final private 38/538 editorial revision retains the identical observation snapshot, four earlier gallery replacements, seven earlier name-origin corrections, and adds 13 sourced name-origin revisions plus two clarified gallery credits. Its rights review remains PENDING. The existing 449-observation table remains intact. These results do not grant publication rights; see [final report](docs/final-report.md).
 
 ---
 
