@@ -49,14 +49,14 @@ services:
   api:
     image: denoland/deno:2.9.8
     working_dir: /workspace
-    user: "${BLOOMATLAS_UID:?Set BLOOMATLAS_UID}:${BLOOMATLAS_GID:?Set BLOOMATLAS_GID}"
+    user: "${BLOOMATLAS_UID:-1000}:${BLOOMATLAS_GID:-1000}"
     environment:
       DENO_DIR: /tmp/deno
       BLOOMATLAS_GRAFANA_PORT: "${BLOOMATLAS_GRAFANA_PORT:-3400}"
       BLOOMATLAS_LIVE: "${BLOOMATLAS_LIVE:-0}"
     volumes:
       - ./:/workspace:ro
-      - ${BLOOMATLAS_DATASET_DIR:?Provide a private dataset package}:/private/dataset:ro
+      - ${BLOOMATLAS_DATASET_DIR:-./data/release}:/private/dataset:ro
     command:
       - run
       - --allow-read=/private/dataset
@@ -85,8 +85,8 @@ services:
         condition: service_healthy
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: "${BLOOMATLAS_ADMIN_PASSWORD:?Set a local admin password}"
-      GF_AUTH_ANONYMOUS_ENABLED: "${BLOOMATLAS_ANONYMOUS:-false}"
+      GF_SECURITY_ADMIN_PASSWORD: "${BLOOMATLAS_ADMIN_PASSWORD:-admin}"
+      GF_AUTH_ANONYMOUS_ENABLED: "${BLOOMATLAS_ANONYMOUS:-true}"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: tugcetopuz-bloomatlasworld-panel,samirapordugan-bloomatlasstory-panel,tugcetopuz-bloomatlasdata-datasource
       GF_PLUGINS_PREINSTALL_SYNC: yesoreyeram-infinity-datasource@3.8.0

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate_not_publication_approved",
+  "packageVersion": "0.1.0-candidate-40c668cd2255",
+  "snapshotVersion": "expanded-candidate-54a583fd71440016",
+  "counts": {
+    "species": 38,
+    "observations": 536,
+    "stories": 38,
+    "gallery": 76
+  },
+  "files": {
+    "bloomatlas.json": "4aca9642da1b195e1caa7cd40b177f800d6e0ae7daec37b423681d66b8a20d03",
+    "name-origins.json": "636cc5dd458f539618f3bf3ca62c07f668b96514a2b311077e47d1da4fb1e60f",
+    "gallery.json": "e09d4701232b2c400a227630395c066b984fac12eb9307af57f8507f6d01fb0a"
+  }
+}

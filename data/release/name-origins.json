@@ -1,0 +1,958 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataVersion": "expanded-candidate-54a583fd71440016",
+  "language": "en",
+  "status": "candidate_not_publication_approved",
+  "notes": [
+    "Original short factual paraphrases of cited pages, not a bulk extract or a licence grant. Source reuse conditions and editorial review remain open.",
+    "Null means not supplied by this seed; do not overwrite existing source-backed regional flowering or cultural evidence.",
+    "No observation IDs, locations or user information included.",
+    "Genus-level naming evidence is not species-specific history.",
+    "Four sourced cultural and historical candidate records added 2026-12-05; editorial and rights review pending.",
+    "Seven direct-source-supported wording revisions on 2026-12-06; editorial and rights review remain pending.",
+    "Thirteen remaining name-origin entries revised or directly re-sourced on 2026-12-06; content and publication rights remain pending."
+  ],
+  "items": [
+    {
+      "speciesId": "rosa-canina",
+      "scientificName": "Rosa canina",
+      "commonName": "Dog Rose",
+      "nameOrigin": {
+        "text": "Canina refers to dogs in Latin. A historical belief held that dog-rose roots could cure dog bites. This is folklore, not a treatment for rabies.",
+        "scope": "Historical belief",
+        "sources": [
+          {
+            "publisher": "University of Michigan — CLIMBERS",
+            "url": "https://climbers.lsa.umich.edu/rosa-canina/",
+            "accessedAt": "2026-11-27"
+          },
+          {
+            "publisher": "Woodland Trust",
+            "url": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/dog-rose/",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "lavandula-angustifolia",
+      "scientificName": "Lavandula angustifolia",
+      "commonName": "English Lavender",
+      "nameOrigin": {
+        "text": "Lavandula is linked to Latin lavare, to wash; angustifolia describes its narrow leaves.",
+        "scope": "Naming and historical household use",
+        "sources": [
+          {
+            "publisher": "University of Molise, Giardino della Flora Appenninica",
+            "url": "https://giardinocapracotta.unimol.it/en/flora-appenninica/lavandula-angustifolia-mill/",
+            "accessedAt": "2026-12-06"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "tulipa-gesneriana",
+      "scientificName": "Tulipa gesneriana",
+      "commonName": "Garden Tulip",
+      "nameOrigin": {
+        "text": "Conrad Gesner recorded a garden tulip in Augsburg in 1559, and its illustration appeared in print in 1561. The historical illustration need not represent the modern taxon Tulipa gesneriana.",
+        "scope": "Botanical history",
+        "sources": [
+          {
+            "publisher": "University of Chicago — Encyclopaedia Romana",
+            "url": "https://penelope.uchicago.edu/encyclopaedia_romana/aconite/gesner.html",
+            "accessedAt": "2026-11-27"
+          },
+          {
+            "publisher": "Breeding Science — Breeding of lilies and tulips",
+            "url": "https://www.jstage.jst.go.jp/article/jsbbs/68/1/68_17097/_html/-char/en",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "prunus-serrulata",
+      "scientificName": "Prunus serrulata",
+      "commonName": "Japanese Cherry",
+      "nameOrigin": {
+        "text": "Prunus is a Latin name for plum or cherry trees. Serrulata refers to fine saw-like teeth, probably alluding to the leaf margins.",
+        "scope": "Botanical etymology",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-serrulata/common-name/japanese-cherry/",
+            "accessedAt": "2026-11-27"
+          },
+          {
+            "publisher": "Missouri Botanical Garden",
+            "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?basic=Prunus+serrula&isprofile=1&taxonid=286561",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "lotus-nucifera",
+      "scientificName": "Nelumbo nucifera",
+      "commonName": "Sacred Lotus",
+      "nameOrigin": {
+        "text": "The epithet nucifera combines Latin elements referring to nut production. The Muséum national d'Histoire naturelle links Nelumbo to a Sinhala plant name.",
+        "scope": "Botanical etymology (genus origin uncertain)",
+        "sources": [
+          {
+            "publisher": "Muséum national d’Histoire naturelle",
+            "url": "https://www.mnhn.fr/en/indian-lotus",
+            "accessedAt": "2026-11-27"
+          },
+          {
+            "publisher": "International Plant Names Index",
+            "url": "https://www.ipni.org/n/30052247-2",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "protea-cynaroides",
+      "scientificName": "Protea cynaroides",
+      "commonName": "King Protea",
+      "nameOrigin": {
+        "text": "Protea recalls Proteus, a shape-changing figure from Greek mythology. Cynaroides refers to the bud’s resemblance to an artichoke.",
+        "scope": "Mythological naming",
+        "sources": [
+          {
+            "publisher": "South African National Biodiversity Institute",
+            "url": "https://pza.sanbi.org/protea-cynaroides",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "strelitzia-reginae",
+      "scientificName": "Strelitzia reginae",
+      "commonName": "Bird of Paradise",
+      "nameOrigin": {
+        "text": "The genus honours Queen Charlotte of Mecklenburg-Strelitz, consort of George III.",
+        "scope": "Royal naming history",
+        "sources": [
+          {
+            "publisher": "South African National Biodiversity Institute",
+            "url": "https://pza.sanbi.org/strelitzia-reginae",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "echinacea-purpurea",
+      "scientificName": "Echinacea purpurea",
+      "commonName": "Purple Coneflower",
+      "nameOrigin": {
+        "text": "Echinacea derives from a Greek term associated with spines; purpurea refers to a reddish-purple colour.",
+        "scope": "Botanical etymology",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/echinacea-purpurea/",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "lupinus-polyphyllus",
+      "scientificName": "Lupinus polyphyllus",
+      "commonName": "Large-leaved Lupine",
+      "nameOrigin": {
+        "text": "The genus Lupinus is linked to Latin lupus, wolf, and an old, incorrect belief that lupins depleted soil; this genus-level explanation is not a species-specific history.",
+        "scope": "Historical naming belief",
+        "sources": [
+          {
+            "publisher": "University of Wisconsin Arboretum",
+            "url": "https://arboretum.wisc.edu/content/uploads/2015/03/PI_Lupine.pdf",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "Royal Botanic Gardens, Kew",
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:504939-1/general-information",
+            "accessedAt": "2026-12-06"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "passiflora-caerulea",
+      "scientificName": "Passiflora caerulea",
+      "commonName": "Blue Passionflower",
+      "nameOrigin": {
+        "text": "Passiflora refers to the Passion of Christ; the flower’s structures were interpreted as religious symbols.",
+        "scope": "Religious symbolism",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/passiflora-caerulea/common-name/blue-passionflower/",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "anigozanthos-manglesii",
+      "scientificName": "Anigozanthos manglesii",
+      "commonName": "Red-and-green Kangaroo Paw",
+      "nameOrigin": {
+        "text": "The epithet manglesii commemorates Robert Mangles, who grew the type specimen from seed in England.",
+        "scope": "Botanical naming history",
+        "sources": [
+          {
+            "publisher": "Australian National Botanic Gardens",
+            "url": "https://www.anbg.gov.au/anigozanthos/wa.floral.emb.html",
+            "accessedAt": "2026-11-27"
+          }
+        ],
+        "status": "source_checked_draft"
+      },
+      "culturalStory": null,
+      "historicalTimeline": null,
+      "illustration": null
+    },
+    {
+      "speciesId": "rosa-gallica",
+      "scientificName": "Rosa gallica",
+      "nameOrigin": {
+        "text": "Gallica refers to Gaul. The rose has a long association with French cultivation, though the epithet alone does not establish its full wild range.",
+        "scope": "Common name",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Washington State University Extension",
+            "url": "https://s3.wp.wsu.edu/uploads/sites/2051/2016/03/Whats-in-a-Name-pdf.pdf",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "World Federation of Rose Societies",
+            "url": "https://www.worldrose.org/wfrs-conservation-and-heritage/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "rosa-rugosa",
+      "scientificName": "Rosa rugosa",
+      "nameOrigin": {
+        "text": "Rugosa means wrinkled, referring to the deeply textured leaves.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "New Zealand Plant Conservation Network",
+            "url": "https://www.nzpcn.org.nz/flora/species/rosa-rugosa/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "lavandula-stoechas",
+      "scientificName": "Lavandula stoechas",
+      "nameOrigin": {
+        "text": "The epithet stoechas refers to the Stoechades, the historic name of the islands now called the Îles d’Hyères.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/lavandula-stoechas/",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "Trees and Shrubs Online",
+            "url": "https://www.treesandshrubsonline.org/articles/lavandula/lavandula-stoechas/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "lavandula-latifolia",
+      "scientificName": "Lavandula latifolia",
+      "nameOrigin": {
+        "text": "Latifolia means broad-leaved, a feature reflected in this lavender’s English common name.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Royal Horticultural Society",
+            "url": "https://www.rhs.org.uk/plants/73376/lavandula-latifolia/details",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "Trees and Shrubs Online",
+            "url": "https://www.treesandshrubsonline.org/articles/lavandula/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "tulipa-tarda",
+      "scientificName": "Tulipa tarda",
+      "nameOrigin": {
+        "text": "Tarda refers to late flowering relative to many other species tulips; Tulipa tarda is an accepted name in Kew’s current taxonomy.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Northwest Horticultural Society",
+            "url": "https://northwesthort.org/wp-content/uploads/2023/08/NHS-Spring-2023.pdf",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "Royal Botanic Gardens, Kew",
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:543112-1",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "prunus-avium",
+      "scientificName": "Prunus avium",
+      "nameOrigin": {
+        "text": "Avium means of birds in Latin. Virginia Tech suggests a possible connection with birds dispersing the seeds.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Virginia Tech Dendrology",
+            "url": "https://dendro.cnre.vt.edu/dendrology/meanings.cfm",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "nelumbo-lutea",
+      "scientificName": "Nelumbo lutea",
+      "nameOrigin": {
+        "text": "Lutea is Latin for yellow, referring to the American lotus flower colour.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Indiana Native Plant Society",
+            "url": "https://indiananativeplants.org/images/resources/Gordon%20Mitchell%20Articles/GM_american_lotus.pdf",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "protea-repens",
+      "scientificName": "Protea repens",
+      "nameOrigin": {
+        "text": "Repens means creeping. SANBI points out that the plant itself is generally an upright shrub.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "South African National Biodiversity Institute",
+            "url": "https://pza.sanbi.org/protea-repens",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "strelitzia-nicolai",
+      "scientificName": "Strelitzia nicolai",
+      "nameOrigin": {
+        "text": "Nicolai commemorates Nicholas I, emperor of Russia.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Denver Botanic Gardens",
+            "url": "https://navigate.botanicgardens.org/weboi/oecgi2.exe/INET_ECM_DispPl?NAMENUM=10292",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "echinacea-angustifolia",
+      "scientificName": "Echinacea angustifolia",
+      "nameOrigin": {
+        "text": "Angustifolia means narrow-leaved, a feature reflected in the English name and in the plant’s narrow leaves.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "University of Kansas",
+            "url": "https://kindscher.ku.edu/sites/kindscher/files/documents/Kindscher-1989-Ethnobotany-of-Purple-Conflower.pdf",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/echinacea-angustifolia/common-name/narrow-leaf-coneflower/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "lupinus-perennis",
+      "scientificName": "Lupinus perennis",
+      "nameOrigin": {
+        "text": "Lupinus is linked to Latin lupus, wolf, and an old, incorrect belief that lupins depleted soil. Perennis means perennial.",
+        "scope": "Genus name",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "University of Wisconsin Arboretum",
+            "url": "https://arboretum.wisc.edu/content/uploads/2015/03/PI_Lupine.pdf",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "passiflora-incarnata",
+      "scientificName": "Passiflora incarnata",
+      "nameOrigin": {
+        "text": "Incarnata translates as flesh-coloured. The historical reference of this epithet is unclear.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/passiflora-incarnata/",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "anigozanthos-flavidus",
+      "scientificName": "Anigozanthos flavidus",
+      "nameOrigin": {
+        "text": "Anigozanthos may combine Greek words for unequal and flower, referring to the flower form. The origin is uncertain.",
+        "scope": "Genus name",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Australian Native Plants Society",
+            "url": "https://anpsa.org.au/plant_profiles/anigozanthos-flavidus/",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "papaver-rhoeas",
+      "scientificName": "Papaver rhoeas",
+      "nameOrigin": {
+        "text": "The epithet rhoeas has several proposed Greek origins, including a poppy name, the pomegranate because of its red colour, and a word for flowing. Its derivation is unsettled.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Bochumer Botanischer Verein",
+            "url": "https://www.botanik-bochum.de/jahrbuch/Pflanzenportraet_Papaver_rhoeas.pdf",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "The common poppy became a remembrance symbol after red poppies appeared on disturbed First World War battlefields. John McCrae's 1915 poem helped spread the association; later remembrance campaigns adopted the paper poppy.",
+        "scope": "United Kingdom and First World War remembrance",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Royal Botanic Gardens, Kew",
+            "url": "https://growwild.kew.org/plants/common-poppy",
+            "accessedAt": "2026-12-05"
+          }
+        ]
+      },
+      "historicalTimeline": [
+        {
+          "year": 1915,
+          "text": "John McCrae wrote In Flanders Fields, helping connect the poppy with wartime remembrance.",
+          "status": "source_checked_draft",
+          "sources": [
+            {
+              "publisher": "Royal Botanic Gardens, Kew",
+              "url": "https://growwild.kew.org/plants/common-poppy",
+              "accessedAt": "2026-12-05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "speciesId": "iris-versicolor",
+      "scientificName": "Iris versicolor",
+      "nameOrigin": {
+        "text": "Versicolor refers to the variation of colour in the flowers.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/iris-versicolor/",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "Québec adopted the blue flag iris as its floral emblem in 1999. The Québec government presents its varied colours as a symbol of cultural diversity and links the plant to water and wetlands.",
+        "scope": "Québec floral emblem",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Gouvernement du Québec",
+            "url": "https://www.quebec.ca/gouvernement/portrait-quebec/drapeau-symboles-nationaux/emblemes/iris-versicolore",
+            "accessedAt": "2026-12-05"
+          }
+        ]
+      },
+      "historicalTimeline": [
+        {
+          "year": 1999,
+          "text": "Québec adopted Iris versicolor as its floral emblem.",
+          "status": "source_checked_draft",
+          "sources": [
+            {
+              "publisher": "Gouvernement du Québec",
+              "url": "https://www.quebec.ca/gouvernement/portrait-quebec/drapeau-symboles-nationaux/emblemes/iris-versicolore",
+              "accessedAt": "2026-12-05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "speciesId": "digitalis-purpurea",
+      "scientificName": "Digitalis purpurea",
+      "nameOrigin": {
+        "text": "Purpurea means purple, the usual flower colour of this foxglove.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/digitalis-purpurea/",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "aquilegia-vulgaris",
+      "scientificName": "Aquilegia vulgaris",
+      "nameOrigin": {
+        "text": "One proposed origin of Aquilegia is the Latin word for eagle, perhaps alluding to the curved nectar spurs. The derivation is uncertain.",
+        "scope": "Genus name",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "New Zealand Plant Conservation Network",
+            "url": "https://www.nzpcn.org.nz/flora/species/aquilegia-vulgaris/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      }
+    },
+    {
+      "speciesId": "eschscholzia-californica",
+      "scientificName": "Eschscholzia californica",
+      "nameOrigin": {
+        "text": "Eschscholzia honours the naturalist Johann Friedrich von Eschscholtz. Californica refers to California.",
+        "scope": "Genus and specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "San Diego State University Herbarium",
+            "url": "https://plants.sdsu.edu/sdpls/plants/Eschscholzia_californica/",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "California designated this species its official state flower on 2 March 1903. The state also marks 6 April as California Poppy Day.",
+        "scope": "California state emblem",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "California Department of Fish and Wildlife",
+            "url": "https://wildlife.ca.gov/Conservation/Plants/California-Poppy",
+            "accessedAt": "2026-12-05"
+          }
+        ]
+      },
+      "historicalTimeline": [
+        {
+          "year": 1903,
+          "text": "California designated Eschscholzia californica its official state flower on 2 March.",
+          "status": "source_checked_draft",
+          "sources": [
+            {
+              "publisher": "California Department of Fish and Wildlife",
+              "url": "https://wildlife.ca.gov/Conservation/Plants/California-Poppy",
+              "accessedAt": "2026-12-05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "speciesId": "rudbeckia-hirta",
+      "scientificName": "Rudbeckia hirta",
+      "nameOrigin": {
+        "text": "Hirta refers to the rough hairs visible on the leaves and stems.",
+        "scope": "Specific epithet",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/rudbeckia-hirta/",
+            "accessedAt": "2026-12-03"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "Maryland's General Assembly designated black-eyed Susan as the state's floral emblem in 1918.",
+        "scope": "Maryland state emblem",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Maryland State Archives",
+            "url": "https://2024mdmanual.msa.maryland.gov/msa/mdmanual/01glance/html/symbols/flower.html",
+            "accessedAt": "2026-12-05"
+          }
+        ]
+      },
+      "historicalTimeline": [
+        {
+          "year": 1918,
+          "text": "Maryland's General Assembly named black-eyed Susan its floral emblem.",
+          "status": "source_checked_draft",
+          "sources": [
+            {
+              "publisher": "Maryland State Archives",
+              "url": "https://2024mdmanual.msa.maryland.gov/msa/mdmanual/01glance/html/symbols/flower.html",
+              "accessedAt": "2026-12-05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "speciesId": "anemone-coronaria",
+      "scientificName": "Anemone coronaria",
+      "commonName": "Poppy anemone",
+      "nameOrigin": {
+        "text": "The epithet coronaria refers to the crown-like centre of the flower.",
+        "scope": "English common name or taxon etymology as stated",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/anemone-coronaria/common-name/windflowers/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "The crown-like centre of the poppy anemone inspired its scientific epithet. Its bright spring flowers also make it a cultivated ornamental, linking a Mediterranean wildflower to garden design.",
+        "scope": "Mediterranean / horticulture",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/anemone-coronaria/common-name/windflowers/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "historicalTimeline": [],
+      "illustration": null
+    },
+    {
+      "speciesId": "bellis-perennis",
+      "scientificName": "Bellis perennis",
+      "commonName": "Common daisy",
+      "nameOrigin": {
+        "text": "The English word daisy derives from an Old English expression for the eye of the day. This is a common-name origin; the complete Latin binomial etymology remains to be reviewed.",
+        "scope": "English common name or taxon etymology as stated",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Royal Horticultural Society",
+            "url": "https://www.rhs.org.uk/plants/plant-families/asteraceae-plant-family",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "Royal Horticultural Society",
+            "url": "https://www.rhs.org.uk/plants/94326/bellis-perennis/details",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "The daisy’s English name evokes the daylight rhythm of its flowers. A Roman tale associates Bellis with a nymph who becomes a flower to escape unwanted attention. The tale is folklore, not a historical or biological explanation.",
+        "scope": "Roman tradition / English language",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Royal Horticultural Society",
+            "url": "https://www.rhs.org.uk/plants/plant-families/asteraceae-plant-family",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "Royal Horticultural Society",
+            "url": "https://www.rhs.org.uk/plants/94326/bellis-perennis/details",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "historicalTimeline": [],
+      "illustration": null
+    },
+    {
+      "speciesId": "cichorium-intybus",
+      "scientificName": "Cichorium intybus",
+      "commonName": "Chicory",
+      "nameOrigin": {
+        "text": "The genus name is linked to an older name for chicory, with Arabic and Greek forms reported in botanical references. The epithet intybus recalls a Latin plant name used for endive or chicory. The deeper origins of these words are not entirely certain.",
+        "scope": "Genus and epithet; etymology uncertain",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "New Zealand Plant Conservation Network",
+            "url": "https://www.nzpcn.org.nz/flora/species/cichorium-intybus/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "Chicory connects a familiar blue roadside flower with the history of coffee. Its roots have been roasted for beverages; chicory coffee became popular in France and remains associated with New Orleans culinary culture. Cultivated leafy forms are also used as vegetables.",
+        "scope": "France / Louisiana / cultivated forms",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "University of Missouri Extension",
+            "url": "https://ipm.missouri.edu/MEG/2019/4/dandelions/",
+            "accessedAt": "2026-12-06"
+          },
+          {
+            "publisher": "University of Wisconsin Extension",
+            "url": "https://hort.extension.wisc.edu/articles/chicory-cichorium-intybus/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "historicalTimeline": [],
+      "illustration": null
+    },
+    {
+      "speciesId": "punica-granatum",
+      "scientificName": "Punica granatum",
+      "commonName": "Pomegranate",
+      "nameOrigin": {
+        "text": "Punica recalls the Roman association with Carthage. The fruit’s Latin naming also evokes an apple full of grains or seeds.",
+        "scope": "English common name or taxon etymology as stated",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Royal Botanic Gardens, Kew",
+            "url": "https://www.kew.org/read-and-watch/surprising-pomegranate-facts",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "The pomegranate has long carried meanings beyond its fruit. In the Greek myth of Persephone, its seeds tie her to the underworld. Fertility symbolism also appears in ancient Mediterranean cultures, while the fruit is part of Iran’s Yalda winter-solstice celebration. These traditions concern the species and its fruit, not a unique meaning of its flower.",
+        "scope": "Ancient Greece and Rome / Iran",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Royal Botanic Gardens, Kew",
+            "url": "https://www.kew.org/read-and-watch/surprising-pomegranate-facts",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "historicalTimeline": [],
+      "illustration": null
+    },
+    {
+      "speciesId": "silybum-marianum",
+      "scientificName": "Silybum marianum",
+      "commonName": "Milk thistle",
+      "nameOrigin": {
+        "text": "Marian folklore associates the pale markings on the leaves of this thistle with drops of the Virgin Mary's milk. The archive records several related traditional names.",
+        "scope": "English common name or taxon etymology as stated",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "University of Dayton Marian Library",
+            "url": "https://udayton.edu/marianlibrary/marysgardens/m/medieval-flowers-of-the-madonna.php",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "Milk thistle’s pale leaf markings became part of Christian plant folklore. A tradition recorded in the University of Dayton’s Marian Library connects them with drops of Mary’s milk, helping explain the religious associations of several common names. This is a cultural legend, not the botanical cause of the markings.",
+        "scope": "European Christian tradition",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "University of Dayton Marian Library",
+            "url": "https://udayton.edu/marianlibrary/marysgardens/m/medieval-flowers-of-the-madonna.php",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "historicalTimeline": [],
+      "illustration": null
+    },
+    {
+      "speciesId": "trifolium-pratense",
+      "scientificName": "Trifolium pratense",
+      "commonName": "Red clover",
+      "nameOrigin": {
+        "text": "Trifolium refers to three leaves or leaflets, while pratense means of the meadows.",
+        "scope": "English common name or taxon etymology as stated",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "University of Wisconsin–Eau Claire",
+            "url": "https://www.chem.uwec.edu/putnam/notes-Trifolium-pratense.html",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "Red clover is part of the history of farming rather than a flower with only ornamental value. Farmers grow it as livestock forage and use it in rotations and green manure because its nitrogen-fixing association can help improve soil fertility. Its pink-purple flower heads also provide resources for insects.",
+        "scope": "Agricultural use across regions",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "Royal Botanic Gardens, Kew",
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:523575-1/general-information",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "historicalTimeline": [],
+      "illustration": null
+    },
+    {
+      "speciesId": "trifolium-repens",
+      "scientificName": "Trifolium repens",
+      "commonName": "White clover",
+      "nameOrigin": {
+        "text": "The Latin genus name refers to the usual three leaflets, while repens describes a creeping growth habit.",
+        "scope": "Scientific Latin name",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "University of Wisconsin–Eau Claire",
+            "url": "https://www.chem.uwec.edu/putnam/notes-Trifolium-repens.html",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "White clover shows how a small lawn plant can have a place in agricultural practice. It spreads by rooting stems, is used as forage and can contribute nitrogen through its symbiotic associations. Its white flower heads attract pollinators.",
+        "scope": "Lawns and agricultural landscapes",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/trifolium-repens/common-name/white-clover/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "historicalTimeline": [],
+      "illustration": null
+    },
+    {
+      "speciesId": "vitex-agnus-castus",
+      "scientificName": "Vitex agnus-castus",
+      "commonName": "Chaste tree",
+      "nameOrigin": {
+        "text": "The epithet agnus-castus repeats the concept of chastity or purity in Greek and Latin, according to NC State Extension.",
+        "scope": "English common name or taxon etymology as stated",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/vitex-agnus-castus/common-name/chaste-tree/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "culturalStory": {
+        "text": "The name chaste tree preserves an older cultural association with purity. Its scientific epithet repeats that idea in Greek and Latin according to NC State Extension. Today the shrub is also grown for ornamental flowers that attract bees and other pollinators.",
+        "scope": "Greek and Latin naming / horticulture",
+        "status": "source_checked_draft",
+        "sources": [
+          {
+            "publisher": "NC State Extension",
+            "url": "https://plants.ces.ncsu.edu/plants/vitex-agnus-castus/common-name/chaste-tree/",
+            "accessedAt": "2026-12-06"
+          }
+        ]
+      },
+      "historicalTimeline": [],
+      "illustration": null
+    }
+  ]
+}
