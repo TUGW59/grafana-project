@@ -1,11 +1,12 @@
 import type { BloomAtlasQuery, QueryType } from '../types';
 
 const allowed: Record<QueryType, readonly string[]> = {
-  observations: ['continent', 'biome', 'month', 'speciesId', 'observationId', 'focusId', 'limit', 'offset'],
+  observations: ['continent', 'country', 'biome', 'month', 'speciesId', 'observationId', 'focusId', 'limit', 'offset'],
   species: ['limit', 'offset'],
   options: [],
   stories: [],
   gallery: [],
+  'country-coverage': [],
 };
 
 export const endpointFor = (type: QueryType): string => {
@@ -28,7 +29,7 @@ export function validatedParams(query: BloomAtlasQuery, resolve: (value: string)
       const n = Number(value);
       if (!/^\d+$/.test(value) || !Number.isSafeInteger(n) || n < 0 || (key === 'limit' && (n < 1 || n > 200))) { throw new Error(`Invalid ${key}`); }
     }
-    if (['continent', 'biome', 'speciesId', 'observationId', 'focusId'].includes(key) && typeof raw !== 'string') { throw new Error(`Invalid ${key}`); }
+    if (['continent', 'country', 'biome', 'speciesId', 'observationId', 'focusId'].includes(key) && typeof raw !== 'string') { throw new Error(`Invalid ${key}`); }
     params.set(key, value);
   }
   return params;

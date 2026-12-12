@@ -1,0 +1,41 @@
+services:
+  analytics:
+    image: postgres:16.11-bookworm
+    environment:
+      POSTGRES_DB: bloomatlas
+      POSTGRES_USER: atlas_owner
+      POSTGRES_PASSWORD: "${BLOOMATLAS_SQL_OWNER_PASSWORD:?Supply a local SQL password}"
+      BLOOMATLAS_SQL_READER_PASSWORD: "${BLOOMATLAS_SQL_READER_PASSWORD:?Supply a local read-only SQL password}"
+    volumes:
+      - atlas_sql:/var/lib/postgresql/data
+      - ./init-atlas.sh:/docker-entrypoint-initdb.d/10-bloomatlas.sh:ro
+      - ${BLOOMATLAS_SEASONAL_CSV:?Provide local aggregate CSV}:/seed/seasonal.csv:ro
+    healthcheck:
+      test: [CMD-SHELL, "PGPASSWORD=$$BLOOMATLAS_SQL_READER_PASSWORD psql -h 127.0.0.1 -U atlas_reader -d bloomatlas -c 'SELECT 1 FROM seasonal_observations LIMIT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  superset:
+    build: .
+    entrypoint: ["/bin/bash", "/opt/bloomatlas/start.sh"]
+    depends_on:
+      analytics:
+        condition: service_healthy
+    environment:
+      FLASK_APP: superset
+      SUPERSET_HOME: /app/superset_home
+      SUPERSET_CONFIG_PATH: /opt/bloomatlas/superset_config.py
+      BLOOMATLAS_SUPERSET_SECRET: "${BLOOMATLAS_SUPERSET_SECRET:?Supply a strong local key}"
+      BLOOMATLAS_SUPERSET_PASSWORD: "${BLOOMATLAS_SUPERSET_PASSWORD:?Supply a local admin password}"
+      BLOOMATLAS_SQL_OWNER_PASSWORD: "${BLOOMATLAS_SQL_OWNER_PASSWORD:?Supply a local SQL owner password}"
+      BLOOMATLAS_SQL_READER_PASSWORD: "${BLOOMATLAS_SQL_READER_PASSWORD:?Supply a local read-only SQL password}"
+    volumes:
+      - atlas_superset:/app/superset_home
+      - ./superset_config.py:/opt/bloomatlas/superset_config.py:ro
+      - ./start.sh:/opt/bloomatlas/start.sh:ro
+      - ${BLOOMATLAS_SUPERSET_ASSETS:?Provide compiled frontend assets}:/usr/local/lib/python3.10/site-packages/superset/static/assets:ro
+    ports:
+      - "127.0.0.1:${BLOOMATLAS_SUPERSET_PORT:-8088}:8088"
+volumes:
+  atlas_sql:
+  atlas_superset:

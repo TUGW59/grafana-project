@@ -1,6 +1,6 @@
 {
   "uid": "bloomatlas-world-preview",
-  "title": "BloomAtlas \u00b7 World Explorer (Local candidate)",
+  "title": "BloomAtlas · World Explorer (Local candidate)",
   "schemaVersion": 42,
   "version": 1,
   "tags": [
@@ -17,6 +17,19 @@
       {
         "name": "continent",
         "label": "continent",
+        "type": "textbox",
+        "query": "__all__",
+        "current": {
+          "text": "__all__",
+          "value": "__all__"
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": false
+      },
+      {
+        "name": "country",
+        "label": "country",
         "type": "textbox",
         "query": "__all__",
         "current": {
@@ -85,7 +98,7 @@
     {
       "id": 1,
       "type": "tugcetopuz-bloomatlasworld-panel",
-      "title": "BloomAtlas \u00b7 Local candidate",
+      "title": "BloomAtlas · Local candidate",
       "gridPos": {
         "x": 0,
         "y": 0,
@@ -108,7 +121,7 @@
           "parser": "backend",
           "format": "table",
           "root_selector": "items",
-          "url": "http://api:8000/v1/observations?limit=200&includeTotal=true&continent=${continent:percentencode}&biome=${biome:percentencode}&month=${month:percentencode}&speciesId=${species:percentencode}&focusId=${observationId:percentencode}",
+          "url": "http://api:8000/v1/observations?limit=200&includeTotal=true&continent=${continent:percentencode}&country=${country:percentencode}&biome=${biome:percentencode}&month=${month:percentencode}&speciesId=${species:percentencode}&focusId=${observationId:percentencode}",
           "url_options": {
             "method": "GET"
           },
@@ -126,6 +139,11 @@
             {
               "selector": "country",
               "text": "country",
+              "type": "string"
+            },
+            {
+              "selector": "countryCode",
+              "text": "countryCode",
               "type": "string"
             },
             {
@@ -278,6 +296,64 @@
               "selector": "label",
               "text": "label",
               "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "bloomatlas-infinity"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "root_selector": "items",
+          "url": "http://api:8000/v1/country-coverage",
+          "url_options": {
+            "method": "GET"
+          },
+          "columns": [
+            {
+              "selector": "iso2",
+              "text": "iso2",
+              "type": "string"
+            },
+            {
+              "selector": "iso3",
+              "text": "iso3",
+              "type": "string"
+            },
+            {
+              "selector": "m49",
+              "text": "m49",
+              "type": "string"
+            },
+            {
+              "selector": "displayNameEn",
+              "text": "displayNameEn",
+              "type": "string"
+            },
+            {
+              "selector": "displayNameTr",
+              "text": "displayNameTr",
+              "type": "string"
+            },
+            {
+              "selector": "scope",
+              "text": "scope",
+              "type": "string"
+            },
+            {
+              "selector": "observationCount",
+              "text": "observationCount",
+              "type": "number"
+            },
+            {
+              "selector": "speciesCount",
+              "text": "speciesCount",
+              "type": "number"
             }
           ]
         }

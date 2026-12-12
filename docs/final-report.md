@@ -1,6 +1,6 @@
 # BloomAtlas — Final project report (candidate release)
 
-SEN0415 Advanced Web Programming · Tuğçe Topuz (World Explorer), Samira Porduğan (Flower Story) · 3 December 2026
+SEN0415 Advanced Web Programming · Tuğçe Topuz (World Explorer), Samira Porduğan (Flower Story) · 5 December 2026
 
 ## 1. Purpose and scope
 
@@ -18,8 +18,37 @@ Bloom Oracle explains weighted matches from named Kew profiles. The original ben
 
 ## 4. Sources, rights and conclusion
 
-iNaturalist supplies observations/photos; Kew POWO supplies botanical taxonomy profiles; Wikimedia Commons supplies reference images; RESOLVE Ecoregions and Natural Earth support mapping; per-species links support name origins and regional notes. The application's credits are source-linked. The 988 individual publication decisions remain PENDING. The short review index groups them by species, while the full hash-bound ledger retains licence, attribution and content evidence. Metadata agreement leaves visual suitability, exact licence terms and owner distribution decisions for review. Public release, CATS submission and the submitted video depend on those decisions. No instructor bonus score is claimed.
+iNaturalist supplies observations/photos; Kew POWO supplies botanical taxonomy profiles; Wikimedia Commons supplies reference images; RESOLVE Ecoregions and Natural Earth support mapping; per-species links support name origins and regional notes. The application's credits are source-linked. The earlier baseline had 988 PENDING publication decisions; the private 538 candidate has 1190 PENDING and 0 ACCEPT. The short review index groups them by species, while the full hash-bound ledger retains licence, attribution and content evidence. Metadata agreement leaves visual suitability, exact licence terms and owner distribution decisions for review. Public release, CATS submission and the submitted video depend on those decisions. No instructor bonus score is claimed.
+
+## 5. Local finalization checkpoint
+
+On 5 December, the signed-in Grafana 3605 candidate showed 449 observations
+and 30 species. Filtering Europe returned 153 observations; adding May returned
+12. Observation Trail pagination, Specimen Stage source links, Insights,
+Compare, Flower Story navigation/gallery and a 390 px view were checked in the
+browser. Historical Replay connected over WebSocket, advanced to 16/200 and
+paused. This confirms a historical stream, not live field observations.
+
+The separate local Superset 4.1.2 candidate adds a registered custom chart,
+**BloomAtlas Seasonal Observation Atlas — Tuğçe Topuz**. Its SQL aggregate
+contains 449 recorded observations in 266 continent/month/species/family
+groups. The frontend build, two matrix tests, PostgreSQL reconciliation and
+isolated backend login page passed. Chart Picker, Explore rendering, filters
+and save/reopen were initially **NOT TESTED**; the 538 staging acceptance below supersedes this status.
+Observation month is not evidence of flowering. The candidate lives only on
+local branch `codex/bloomatlas-superset-final`; its earlier source-only checkpoint was pushed, while newer local delivery edits await separate approval.
+
+Observation Match (draft PR #23) and the expanded Story/Oracle evaluation
+(draft PR #24) retain their code/test evidence and the previously recorded combined browser acceptance. PR #24 still needs Samira's owner review; the newly integrated local final source needs its own focused acceptance. Neither PR was merged. The
+source-only local ZIP has a SHA-256 check; the private candidate and rights
+ledger are excluded. CATS and public distribution remain separate HOLD gates.
 
 ## References and reproducibility
 
-Project repository: https://github.com/TUGW59/grafana-project · Technical guides: `README.md`, `docs/architecture-release.md`, `docs/release-attribution.md`, `docs/ai-evaluation.md`, `docs/bonus-evidence.md`. Primary source links and credits are recorded with each private candidate item; candidate JSON is deliberately absent from this report and repository.
+### 6 December 2026 private staging addendum
+
+An isolated Grafana instance rendered the 538-observation/38-species candidate; Türkiye filtering showed 55 observations/11 species. The integrated World build showed Country Coverage (42/195 countries, 26 unresolved), explainable DataFrame-based Observation Match, and Historical Replay progressing 5/55 over WebSocket. A new Vitex observation opened Flower Story with photo, source links, name origin and cultural content. The back link dropped `var-country=TR`; this remains in Samira's handoff. In Superset, a separate staging table contained 322 aggregate groups totaling 538. The custom chart rendered, a Vitex filter returned 4 observations, chart ID 2 reopened, and draft dashboard ID 2 rendered. The filter was removed, chart ID 2 overwritten, and its canonical URL reopened at 538 with empty filters. The original analytics table remained at 266 groups/449. All 1190 rights/content decisions remain PENDING; this addendum does not authorize distribution.
+
+The final immutable private 38/538 editorial revision preserves the observation snapshot and the four earlier gallery image replacements. Seven earlier and thirteen final name-origin drafts now have targeted source-backed wording; Rosa rugosa and Iris rank-2 credits have an editorial identity trail. Their human-readable credits still differ from raw Commons metadata, so both require rights review. The original 538 visual candidate is retained as rollback and demo evidence. The revised package is not a public or CATS deliverable until its manifest-bound rights review and focused acceptance pass.
+
+Project repository: https://github.com/TUGW59/grafana-project · Technical guides: `README.md`, `superset/README.md`, `docs/architecture-release.md`, `docs/release-attribution.md`, `docs/ai-evaluation.md`, `docs/bonus-evidence.md`. Primary source links and credits are recorded with each private candidate item; candidate JSON is deliberately absent from this report and repository.

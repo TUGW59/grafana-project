@@ -29,9 +29,20 @@ class AuditTests(unittest.TestCase):
         r=copy.deepcopy(R);r['photos']=[];self.assertIn('photo_missing',check_observation(O,S,r)['issues'])
     def test_gallery_match_requires_visual(self):
         r=check_gallery(G,P);self.assertEqual(r['status'],'metadata_match');self.assertEqual(r['visualReview'],'pending')
+    def test_gallery_wikimedia_thumbnail_host(self):
+        g=copy.deepcopy(G);p=copy.deepcopy(P)
+        g['previewUrl']='https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Example.jpg/1000px-Example.jpg'
+        p['imageinfo'][0]['thumburl']=g['previewUrl']
+        self.assertEqual(check_gallery(g,p)['status'],'metadata_match')
     def test_gallery_license_change(self):
         p=copy.deepcopy(P);p['imageinfo'][0]['extmetadata']['LicenseUrl']['value']='https://creativecommons.org/licenses/by/3.0/'
         self.assertIn('license_changed_or_missing',check_gallery(G,p)['issues'])
+    def test_gallery_cc0_deed_matches_canonical_candidate(self):
+        g=copy.deepcopy(G);p=copy.deepcopy(P)
+        g['licenseName']='CC0 1.0';g['licenseUrl']='https://creativecommons.org/publicdomain/zero/1.0'
+        p['imageinfo'][0]['extmetadata']['LicenseShortName']['value']='CC0'
+        p['imageinfo'][0]['extmetadata']['LicenseUrl']['value']='http://creativecommons.org/publicdomain/zero/1.0/deed.en'
+        self.assertEqual(check_gallery(g,p)['status'],'metadata_match')
     def test_gallery_wrong_image(self):
         p=copy.deepcopy(P);p['imageinfo'][0]['url']='https://upload.wikimedia.org/wikipedia/commons/a/a0/Different.jpg'
         self.assertIn('preview_url_needs_review',check_gallery(G,p)['issues'])

@@ -14,6 +14,7 @@ const routes = new Map([
   ['/v1/preview-options', 'options'],
   ['/v1/stories', 'stories'],
   ['/v1/gallery', 'gallery'],
+  ['/v1/country-coverage', 'country-coverage'],
 ]);
 
 fs.cpSync(source, destination, { recursive: true });

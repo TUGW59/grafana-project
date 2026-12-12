@@ -1,8 +1,20 @@
 import copy
 import unittest
-from collect_inat import normalize
+from collect_inat import normalize, observation_query, taxon_matches_seed
 
 class NormalizeTests(unittest.TestCase):
+    def test_explicit_subspecies_mapping_stays_under_manual_review(self):
+        seed = dict(scientificName='Galanthus plicatus subsp. byzantinus', inatName='Galanthus plicatus byzantinus',
+                    inatRank='subspecies', inatTaxonId=244042, taxonomyReviewStatus='candidate_manual_equivalence_review',
+                    kewUrl='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:874160-1')
+        taxon = dict(id=244042, name='Galanthus plicatus byzantinus', rank='subspecies', is_active=True)
+        self.assertTrue(taxon_matches_seed(seed, taxon))
+        self.assertFalse(taxon_matches_seed({**seed, 'taxonomyReviewStatus': 'approved'}, taxon))
+        self.assertFalse(taxon_matches_seed(seed, {**taxon, 'id': 57517}))
+        self.assertFalse(taxon_matches_seed(seed, {**taxon, 'rank': 'species'}))
+    def test_place_scope_is_explicit(self):
+        self.assertEqual(observation_query(2, '1,2,3', 7183)['place_id'], 7183)
+        self.assertNotIn('place_id', observation_query(2, '1,2,3'))
     def setUp(self):
         # Tamamen sentetik test girdisi; gerçek gözlem olarak kullanılmaz.
         self.raw = dict(id=1, quality_grade='research', captive=False, obscured=False, geoprivacy=None,

@@ -11,6 +11,10 @@ describe('BloomAtlas datasource query parameters', () => {
     expect(() => validatedParams({ refId: 'A', queryType: 'observations', month: '13' })).toThrow('month');
     expect(() => validatedParams({ refId: 'A', queryType: 'species', limit: 201 })).toThrow('limit');
   });
+  it('supports country filtering and country coverage endpoint', () => {
+    expect(validatedParams({ refId: 'A', queryType: 'observations', country: 'TR', continent: 'Asia' }).toString()).toBe('continent=Asia&country=TR');
+    expect(endpointFor('country-coverage')).toBe('/v1/country-coverage');
+  });
 });
 
 it('rejects bad pagination strings, unsafe integers and unknown types', () => {

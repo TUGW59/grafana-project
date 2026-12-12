@@ -1,5 +1,5 @@
 // Yalnız ortak navigasyon değişkenlerini taşı; başka URL parametrelerini kopyalama.
-const FILTER_NAMES = ['continent', 'biome', 'month', 'species'] as const;
+const FILTER_NAMES = ['continent', 'country', 'biome', 'month', 'species'] as const;
 const WORLD_PATH = '/d/bloomatlas-world-api/world-explorer-api-demo';
 const STORY_PATH = '/d/bloomatlas-story-api/flower-story-api-demo';
 

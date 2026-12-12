@@ -107,15 +107,37 @@ def stratified_pairs(pairs, count):
     return selected
 
 
-def collect(seed, count, cache=None):
+def observation_query(taxon_id, months, place_id=None):
+    params = {'taxon_id': taxon_id, 'quality_grade': 'research', 'captive': 'false',
+              'geo': 'true', 'license': 'cc0,cc-by', 'month': months, 'per_page': 30,
+              'order_by': 'id', 'order': 'desc'}
+    if place_id is not None:
+        params['place_id'] = place_id
+    return params
+
+
+def taxon_matches_seed(seed, taxon):
+    name = seed.get('inatName', seed['scientificName'])
+    rank = seed.get('inatRank', 'species')
+    fixed_id = seed.get('inatTaxonId')
+    if fixed_id is not None:
+        # Different Kew/iNaturalist spelling is an explicit, reviewable mapping only.
+        if type(fixed_id) is not int or fixed_id < 1 or rank != 'subspecies' or not seed.get('kewUrl', '').startswith('https://powo.science.kew.org/taxon/') or seed.get('taxonomyReviewStatus') != 'candidate_manual_equivalence_review':
+            return False
+    return (taxon.get('name') == name and taxon.get('rank') == rank and taxon.get('is_active') is True
+            and (fixed_id is None or taxon.get('id') == fixed_id))
+
+
+def collect(seed, count, cache=None, place_id=None):
     species, observations, evidence, report = [], [], [], []
     seen = set()
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     for s in seed['species']:
         # Eş adları otomatik kabul etmiyoruz; kesin tür adı bulunmazsa manuel inceleme.
         try:
-            taxa = request('/taxa', {'q': s['scientificName'], 'rank': 'species', 'is_active': 'true', 'per_page': 30})
-            matches = [t for t in taxa if t.get('name') == s['scientificName'] and t.get('rank') == 'species' and t.get('is_active') is True]
+            fixed_id = s.get('inatTaxonId')
+            taxa = request(f'/taxa/{fixed_id}', {}) if type(fixed_id) is int and fixed_id > 0 else request('/taxa', {'q': s['scientificName'], 'rank': 'species', 'is_active': 'true', 'per_page': 30})
+            matches = [t for t in taxa if taxon_matches_seed(s, t)]
             if len(matches) != 1:
                 report.append({'speciesId': s['id'], 'status': 'manual_taxonomy_review', 'matches': len(matches)})
                 continue
@@ -123,16 +145,12 @@ def collect(seed, count, cache=None):
             valid = {}
             raw_count = 0
             for months in MONTH_GROUPS:
-                cache_id = hashlib.sha256(json.dumps(['inat-v1-strata-1', t['id'], s['id'], months]).encode()).hexdigest()
+                cache_id = hashlib.sha256(json.dumps(['inat-v1-strata-2', t['id'], s['id'], months, place_id]).encode()).hexdigest()
                 checkpoint = cache / f'{cache_id}.json' if cache else None
                 if checkpoint and checkpoint.exists():
                     batch = json.loads(checkpoint.read_text())
                 else:
-                    raw = request('/observations', {
-                        'taxon_id': t['id'], 'quality_grade': 'research', 'captive': 'false',
-                        'geo': 'true', 'license': 'cc0,cc-by', 'month': months, 'per_page': 30,
-                        'order_by': 'id', 'order': 'desc',
-                    })
+                    raw = request('/observations', observation_query(t['id'], months, place_id))
                     batch = {'count': len(raw), 'eligible': [
                         pair for item in raw if (pair := normalize(item, t['id'], s['id'])) is not None
                     ]}
@@ -147,11 +165,14 @@ def collect(seed, count, cache=None):
             selected = stratified_pairs(valid.values(), count)
             seen.update(pair[0]['id'] for pair in selected)
             if selected:
+                sources = [dict(name='iNaturalist taxon', url=f'https://www.inaturalist.org/taxa/{t["id"]}', license=None, accessedAt=now)]
+                if s.get('kewUrl'):
+                    sources.append(dict(name='Kew POWO taxonomy candidate', url=s['kewUrl'], license=None, accessedAt=now))
                 species.append(dict(id=s['id'], scientificName=s['scientificName'], commonName=s.get('commonName'), family=None,
-                                    sources=[dict(name='iNaturalist taxon', url=f'https://www.inaturalist.org/taxa/{t["id"]}', license=None, accessedAt=now)]))
+                                    sources=sources))
                 observations.extend(p[0] for p in selected)
                 evidence.extend(p[1] for p in selected)
-            report.append({'speciesId': s['id'], 'taxonId': t['id'], 'status': 'collected' if selected else 'no_eligible_observations', 'candidates': raw_count, 'accepted': len(selected)})
+            report.append({'speciesId': s['id'], 'taxonId': t['id'], 'taxonMappingReview': s.get('taxonomyReviewStatus'), 'status': 'collected' if selected else 'no_eligible_observations', 'candidates': raw_count, 'accepted': len(selected)})
             print(s['id'], len(selected), 'aday gözlem', flush=True)
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as exc:
             report.append({'speciesId': s['id'], 'status': 'request_failed', 'reason': type(exc).__name__})
@@ -159,7 +180,9 @@ def collect(seed, count, cache=None):
     version = hashlib.sha256(json.dumps(observations, sort_keys=True).encode()).hexdigest()[:12]
     snapshot = dict(manifest=dict(dataVersion=f'inat-candidate-{version}', mode='verified', generatedAt=now,
                                   sourceVersions={'iNaturalist': 'API v1; collected '+now}), species=species, observations=observations)
-    return snapshot, {'status':'candidate_not_published', 'accessedAt':now, 'requestedSpecies':len(seed['species']), 'species':report, 'attributions':evidence,
+    return snapshot, {'status':'candidate_not_published', 'accessedAt':now, 'requestedSpecies':len(seed['species']), 'placeId':place_id,
+                      'placeSourceUrl':f'https://www.inaturalist.org/places/{place_id}' if place_id else None,
+                      'species':report, 'attributions':evidence,
                       'limitations':['Taxonomy not yet cross-checked against WCVP', 'No country/continent/biome enrichment', 'Observation month is not flowering evidence', 'Sample is not representative', 'Review exact license versions and attribution before publishing']}
 
 
@@ -169,7 +192,10 @@ def main():
     p.add_argument('--out', type=pathlib.Path, required=True)
     p.add_argument('--per-species', type=int, choices=range(1, 16), default=12)
     p.add_argument('--cache', type=pathlib.Path, help='Private normalized observation checkpoints for resume')
+    p.add_argument('--place-id', type=int, help='Exact iNaturalist place ID; keep distinct from taxon range')
     args = p.parse_args()
+    if args.place_id is not None and args.place_id < 1:
+        p.error('place ID must be positive')
     seed = json.loads(args.seed.read_text())
     if not 1 <= len(seed['species']) <= 40 or len({s['id'] for s in seed['species']}) != len(seed['species']):
         p.error('Provide 1–40 species with distinct canonical IDs')
@@ -179,7 +205,7 @@ def main():
         if args.cache.stat().st_mode & 0o077:
             p.error('The checkpoint directory must be private')
     args.out.mkdir(parents=True, exist_ok=False)
-    snapshot, report = collect(seed, args.per_species, args.cache)
+    snapshot, report = collect(seed, args.per_species, args.cache, args.place_id)
     (args.out/'inat.candidate.json').write_text(json.dumps(snapshot, ensure_ascii=False, indent=2)+'\n')
     (args.out/'inat.evidence.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
     print(f"TOPLAM: {len(snapshot['species'])} tür, {len(snapshot['observations'])} aday gözlem")

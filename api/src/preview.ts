@@ -1,9 +1,10 @@
 import { createApp } from './app.ts';
 import { replayOrigin, serveReplay } from './replay.ts';
 import { LiveFeed, pollINaturalist } from './live.ts';
-import { storyResponse } from './stories.ts';
+import { storyContentResponse, storyResponse } from './stories.ts';
 import { galleryResponse } from './gallery.ts';
 import { loadDataset, validatePreviewInputs } from './dataset.ts';
+import { countryCoverage } from './countries.ts';
 
 // Yeni paket açıkça seçilir; eksik veri durumunda demo veya eski girdiye dönülmez.
 const args = Deno.args;
@@ -23,9 +24,14 @@ if (checkOnly) {
   Deno.exit(0);
 }
 const app = createApp(snapshot);
+const coverage = countryCoverage(snapshot.observations);
 const values = (items: Array<string | null>) => [...new Set(items.filter((x): x is string => !!x))].sort();
 const filters = [
   ...values(snapshot.observations.map(o => o.continent)).map(value => ({ kind: 'continent', value, label: value })),
+  ...coverage.items.filter(item => item.observationCount > 0)
+    .map(item => ({ kind: 'country', value: item.iso2, label: `${item.displayNameEn} (${item.observationCount})` })),
+  { kind: 'country', value: '__unknown__', label: 'Unknown / unresolved country' },
+  { kind: 'country-unknown-count', value: String(coverage.unknownCountryObservations), label: 'Unknown or unresolved country observations' },
   ...values(snapshot.observations.map(o => o.biome)).map(value => ({ kind: 'biome', value, label: value })),
   ...[...new Set(snapshot.observations.map(o => o.observationMonth).filter((x): x is number => x !== null))].sort((a,b) => a-b)
     .map(month => ({ kind: 'month', value: String(month), label: new Date(Date.UTC(2026, month-1, 1)).toLocaleString('en', {month:'long', timeZone:'UTC'}) })),
@@ -57,11 +63,15 @@ if (live) {
   Deno.addSignalListener('SIGINT', stop);
   live.start();
 }
-Deno.serve({hostname:'0.0.0.0', port:8000, signal:shutdown.signal}, request => {
+const apiHost = env('BLOOMATLAS_API_HOST') ?? '0.0.0.0';
+if (apiHost !== '0.0.0.0' && apiHost !== '127.0.0.1') throw new Error('Invalid API host');
+Deno.serve({hostname:apiHost, port:8000, signal:shutdown.signal}, request => {
   const galleryResult = galleryResponse(request, gallery);
   if (galleryResult) { return galleryResult; }
   const story = storyResponse(request, stories);
   if (story) { return story; }
+  const storyContent = storyContentResponse(request, stories);
+  if (storyContent) { return storyContent; }
   const pathname = new URL(request.url).pathname;
   if (pathname === '/v1/replay') {
     return serveReplay(request, snapshot.observations, (origin) => port ? !!origin && allowedOrigins.has(origin) : replayOrigin(origin));

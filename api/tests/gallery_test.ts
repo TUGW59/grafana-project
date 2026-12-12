@@ -18,3 +18,17 @@ Deno.test('gallery missing species, non-GET and unrelated route', () => {
   assert(galleryResponse(new Request('http://localhost/v1/gallery', { method: 'POST' }), dataset)?.status === 405);
   assert(galleryResponse(new Request('http://localhost/v1/stories'), dataset) === undefined);
 });
+Deno.test('gallery accepts Wikimedia thumbnail CDN but rejects lookalike host', () => {
+  const thumbnail = { ...row, previewUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Test.jpg/1000px-Test.jpg' };
+  assert(validateGallery({ ...dataset, items: [thumbnail, { ...thumbnail, rank: 2, filePage: 'https://commons.wikimedia.org/wiki/File:Test2.jpg' }] }, species));
+  let rejected = false;
+  try { validateGallery({ ...dataset, items: [{ ...thumbnail, previewUrl: 'https://thumb.wikimedia.org.evil.example/a.jpg' }, { ...row, rank: 2, filePage: 'https://commons.wikimedia.org/wiki/File:Test2.jpg' }] }, species); } catch { rejected = true; }
+  assert(rejected);
+});
+Deno.test('gallery accepts exact CC0 1.0 URI and rejects other deed versions', () => {
+  const cc0 = { ...row, licenseName: 'CC0 1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0' };
+  assert(validateGallery({ ...dataset, items: [cc0, { ...cc0, rank: 2, filePage: 'https://commons.wikimedia.org/wiki/File:Test2.jpg' }] }, species));
+  let rejected = false;
+  try { validateGallery({ ...dataset, items: [{ ...cc0, licenseUrl: 'https://creativecommons.org/publicdomain/zero/2.0' }, { ...cc0, rank: 2, filePage: 'https://commons.wikimedia.org/wiki/File:Test2.jpg' }] }, species); } catch { rejected = true; }
+  assert(rejected);
+});

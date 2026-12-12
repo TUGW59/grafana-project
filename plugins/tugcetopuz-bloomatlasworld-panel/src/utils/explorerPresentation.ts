@@ -1,5 +1,5 @@
 // Görünüm seçenekleri ve filtre değerleri veri kaynağından bağımsız olarak doğrulanır.
-export type ExplorerView = 'explore' | 'insights' | 'compare';
+export type ExplorerView = 'explore' | 'insights' | 'compare' | 'coverage';
 
 export function resolveExplorerView(requested: ExplorerView, insights: boolean, comparison: boolean): ExplorerView {
   if ((requested === 'insights' && !insights) || (requested === 'compare' && !comparison)) {

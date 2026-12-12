@@ -13,7 +13,7 @@ export const SimplePanel: React.FC<PanelProps<SimpleOptions>> = ({ width, height
       const value = replaceVariables(template);
       return value === template || !value ? '__all__' : value;
     };
-    return <WorldExplorerPreview showInsights={options.showInsights !== false} showComparison={options.showComparison !== false} showLive={options.showLive} apiPort={options.apiPort} width={width} height={height} data={data} filters={{continent:read('continent'),biome:read('biome'),month:read('month'),species:read('species')}} />;
+    return <WorldExplorerPreview showInsights={options.showInsights !== false} showComparison={options.showComparison !== false} showLive={options.showLive} apiPort={options.apiPort} width={width} height={height} data={data} filters={{continent:read('continent'),country:read('country'),biome:read('biome'),month:read('month'),species:read('species')}} />;
   }
   return options.demoMode === false ? <WorldExplorerApi width={width} height={height} data={data} /> : <WorldExplorer width={width} height={height} demoMode />;
 };
