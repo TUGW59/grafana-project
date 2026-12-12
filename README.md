@@ -132,6 +132,13 @@ python3 -m unittest discover -s scripts/etl -p "test_*.py"
 
 ## Screenshots
 
+![World Explorer filtered to Türkiye with Historical Replay, developed by Tuğçe Topuz](docs/screenshots/world-explorer.png)
+
+![Flower Story for Rosa canina with reference gallery, name origin and regional flowering](docs/screenshots/flower-story.png)
+
+![Bloom Oracle similar flowers with the explanation open, developed by Samira Porduğan](docs/screenshots/bloom-oracle.png)
+
+![BloomAtlas Data source passing Save & test](docs/screenshots/bloomatlas-data.png)
 ---
 
 ## Known limitations
