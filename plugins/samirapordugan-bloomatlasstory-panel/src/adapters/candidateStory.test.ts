@@ -18,3 +18,11 @@ it('keeps iNaturalist photos saved as jpeg', () => {
   };
   expect(candidateObservation(row)?.photoUrl).toBe(row.photoUrl);
 });
+
+it('keeps the country filter when returning to World Explorer', () => {
+  const url = new URL(worldReturnUrl('?var-country=TR&var-species=rosa&var-orgId=1', 'inat-2'), 'http://localhost');
+  expect(url.searchParams.get('var-country')).toBe('TR');
+  expect(url.searchParams.get('var-species')).toBe('rosa');
+  expect(url.searchParams.get('var-observationId')).toBe('inat-2');
+  expect(url.searchParams.has('var-orgId')).toBe(false);
+});
