@@ -1,14 +1,14 @@
 import { findStoryEvidence, storyEvidence, storyEvidenceSource } from './storyEvidence';
 
 describe('regional story evidence', () => {
-  it('has eleven unique, scoped and attributed species records', () => {
-    expect(storyEvidence).toHaveLength(11);
-    expect(new Set(storyEvidence.map(row => row.id)).size).toBe(11);
+  it('has fifteen unique, scoped and attributed species records', () => {
+    expect(storyEvidence).toHaveLength(15);
+    expect(new Set(storyEvidence.map(row => row.id)).size).toBe(15);
     for (const row of storyEvidence) {
       expect(row.scope.length).toBeGreaterThan(0);
       expect(row.sourceUrl).toMatch(/^https:\/\//);
       expect(row.season.length).toBeGreaterThan(0);
-      expect(row.accessedAt).toBe('2026-11-27');
+      expect(row.accessedAt).toMatch(/^2026-(11-27|12-03)$/);
     }
   });
   it('matches the internal lotus ID with the accepted scientific name only', () => {

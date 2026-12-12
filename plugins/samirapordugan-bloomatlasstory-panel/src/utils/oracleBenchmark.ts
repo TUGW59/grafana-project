@@ -1,15 +1,15 @@
 import type { BotanicalProfile } from '../data/botanicalProfiles';
-import { rankNeighbors } from './bloomOracle';
+import { rankNeighbors, oracleWeights } from './bloomOracle';
 
 // Genus ismi sıralama algoritmasının dört özelliğinde kullanılmaz.
 // Ancak familya ile ilişkili olduğu için bu deney bağımsız botanik doğruluk ölçümü değildir.
 const genus = (p: BotanicalProfile) => p.scientificName.split(' ')[0];
-export function benchmark(catalog: BotanicalProfile[], queryIds: string[]) {
+export function benchmark(catalog: BotanicalProfile[], queryIds: string[], weights = oracleWeights) {
   const cases = queryIds.map(id => {
     const query = catalog.find(p => p.id === id);
     if (!query) { throw new Error(`Missing query ${id}`); }
     const relevant = catalog.filter(p => p.id !== id && genus(p) === genus(query));
-    const weighted = rankNeighbors(query, catalog).map(n => n.profile.id);
+    const weighted = rankNeighbors(query, catalog, 3, weights).map(n => n.profile.id);
     const baseline = catalog.filter(p => p.id !== id).sort((a, b) => Number(b.family === query.family) - Number(a.family === query.family) || a.id.localeCompare(b.id)).slice(0, 3).map(p => p.id);
     const metrics = (ids: string[]) => {
       const flags = ids.map(x => relevant.some(p => p.id === x));
