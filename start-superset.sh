@@ -24,6 +24,9 @@ if [ -e "$BLOOMATLAS_SEASONAL_CSV" ]; then
 else
     mv "$temp/seasonal.csv" "$BLOOMATLAS_SEASONAL_CSV"
 fi
+# PostgreSQL reads this public, aggregate-only seed as its own container UID.
+# Keep credentials and the state directory private; only the CSV needs read access.
+chmod 644 "$BLOOMATLAS_SEASONAL_CSV"
 python3 - "$envfile" <<'PY'
 import os, secrets, sys
 path = sys.argv[1]
@@ -47,7 +50,11 @@ unset BLOOMATLAS_SQL_OWNER_PASSWORD BLOOMATLAS_SQL_READER_PASSWORD BLOOMATLAS_SU
 compose=(docker compose --project-name "$project" -f "$root/superset/compose.final.yaml" --env-file "$envfile")
 case "${1:-up}" in
     up)
-        "${compose[@]}" up -d --build
+        if ! "${compose[@]}" up -d --build; then
+            "${compose[@]}" ps -a
+            "${compose[@]}" logs --tail=80 analytics superset >&2
+            exit 1
+        fi
         ;;
     stop)
         "${compose[@]}" stop
