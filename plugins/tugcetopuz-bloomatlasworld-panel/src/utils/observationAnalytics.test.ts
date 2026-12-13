@@ -1,6 +1,15 @@
 import { groupObservations, summarizeObservations, viewport, point } from './observationAnalytics';
 
-const a = { id: 'a', speciesId: 'rose', latitude: 46, longitude: 1, country: 'France', continent: 'Europe', biome: 'Forest', observedAt: '2026-11-01' };
+const a = {
+  id: 'a',
+  speciesId: 'rose',
+  latitude: 46,
+  longitude: 1,
+  country: 'France',
+  continent: 'Europe',
+  biome: 'Forest',
+  observedAt: '2026-11-01',
+};
 const b = { ...a, id: 'b', country: '', continent: '', biome: '', observedAt: '2026-02-30' };
 const c = { ...a, id: 'c', speciesId: 'lotus', longitude: 100, observedAt: '2026-04-12' };
 
@@ -14,7 +23,10 @@ describe('Observation analytics', () => {
     expect(result.unknownMonth).toBe(1);
     expect(result.countryKnown).toBe(2);
     expect(result.biomeKnown).toBe(2);
-    expect(result.continents).toEqual([['Europe', 2], ['Unresolved', 1]]);
+    expect(result.continents).toEqual([
+      ['Europe', 2],
+      ['Unresolved', 1],
+    ]);
   });
   it('handles zero matches', () => {
     const result = summarizeObservations([]);
@@ -25,8 +37,8 @@ describe('Observation analytics', () => {
   it('retains every observation, even identical coordinates', () => {
     for (const zoom of [1, 2, 4, 8]) {
       const groups = groupObservations([a, b, c], zoom);
-      expect(groups.flatMap(g => g.items.map(o => o.id)).sort()).toEqual(['a', 'b', 'c']);
-      expect(groups.some(g => g.items.length === 2)).toBe(true);
+      expect(groups.flatMap((g) => g.items.map((o) => o.id)).sort()).toEqual(['a', 'b', 'c']);
+      expect(groups.some((g) => g.items.length === 2)).toBe(true);
     }
   });
   it('separates nearby observations as zoom increases', () => {
@@ -35,23 +47,30 @@ describe('Observation analytics', () => {
     expect(groupObservations([a, near], 8)).toHaveLength(2);
   });
   it('merges colliding markers across adjacent grid cells without moving records', () => {
-    const left = { ...a, id: 'left', longitude: 31.9 * 360 / 960 - 180 };
-    const right = { ...a, id: 'right', longitude: 32.1 * 360 / 960 - 180 };
+    const left = { ...a, id: 'left', longitude: (31.9 * 360) / 960 - 180 };
+    const right = { ...a, id: 'right', longitude: (32.1 * 360) / 960 - 180 };
     const groups = groupObservations([left, right], 1);
     expect(groups).toHaveLength(1);
     expect(groups[0].items).toEqual([left, right]);
     expect(groups[0].x).toBeCloseTo((point(left).x + point(right).x) / 2);
-    expect(left.longitude).toBe(31.9 * 360 / 960 - 180);
+    expect(left.longitude).toBe((31.9 * 360) / 960 - 180);
   });
   it('keeps grouping deterministic and visible marker centers separated', () => {
-    const rows = Array.from({ length: 33 }, (_, i) => ({ ...a, id: `id-${i}`, longitude: -12 + i * 1.6, latitude: 46 + i % 5 }));
+    const rows = Array.from({ length: 33 }, (_, i) => ({
+      ...a,
+      id: `id-${i}`,
+      longitude: -12 + i * 1.6,
+      latitude: 46 + (i % 5),
+    }));
     for (const zoom of [1, 2, 4, 8]) {
       const groups = groupObservations(rows, zoom);
       expect(groupObservations([...rows].reverse(), zoom)).toEqual(groups);
-      expect(groups.flatMap(g => g.items.map(o => o.id)).sort()).toEqual(rows.map(o => o.id).sort());
+      expect(groups.flatMap((g) => g.items.map((o) => o.id)).sort()).toEqual(rows.map((o) => o.id).sort());
       for (let i = 0; i < groups.length; i++) {
         for (let j = i + 1; j < groups.length; j++) {
-          expect(Math.hypot(groups[i].x - groups[j].x, groups[i].y - groups[j].y)).toBeGreaterThanOrEqual(38 / zoom - 1e-8);
+          expect(Math.hypot(groups[i].x - groups[j].x, groups[i].y - groups[j].y)).toBeGreaterThanOrEqual(
+            38 / zoom - 1e-8
+          );
         }
       }
     }

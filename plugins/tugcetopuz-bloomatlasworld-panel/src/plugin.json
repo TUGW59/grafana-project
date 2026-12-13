@@ -1,13 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
   "type": "panel",
-  "name": "BloomAtlasWorld",
+  "name": "BloomAtlas World Explorer",
   "id": "tugcetopuz-bloomatlasworld-panel",
   "info": {
     "keywords": ["panel"],
-    "description": "",
+    "description": "Interactive world map of sourced flower observations with filters, insights and historical replay.",
     "author": {
-      "name": "Tugcetopuz"
+      "name": "Tuğçe Topuz"
     },
     "logos": {
       "small": "img/logo.svg",

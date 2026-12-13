@@ -8,7 +8,10 @@ export function resolveExplorerView(requested: ExplorerView, insights: boolean, 
   return requested;
 }
 
-export interface ExplorerOption { value: string; label: string }
+export interface ExplorerOption {
+  value: string;
+  label: string;
+}
 
 export function explorerFilterOptions(rows: readonly ExplorerOption[], current: string): ExplorerOption[] {
   // Geçersiz/eski URL değerini gizleme veya otomatik olarak All ile değiştirme.

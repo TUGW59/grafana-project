@@ -10,10 +10,23 @@ type Props = PanelProps<StoryOptions>;
 
 export const SimplePanel = ({ options, width, height, replaceVariables, data }: Props) => {
   const flowerId = resolveFlowerId(replaceVariables('${flowerId}'));
-  const selection = readCandidateSelection(window.location.search, replaceVariables('${flowerId}'), replaceVariables('${observationId}'));
+  const selection = readCandidateSelection(
+    window.location.search,
+    replaceVariables('${flowerId}'),
+    replaceVariables('${observationId}')
+  );
 
   // demoMode=false yeni API panellerine özgüdür; eski Story aynı şekilde çalışır.
-  return options.demoMode === false
-    ? <CandidateStory flowerId={selection.flowerId} observationId={selection.observationId} width={width} height={height} data={data} showSources={options.showSources} />
-    : <FlowerStory flowerId={flowerId} width={width} height={height} showSources={options.showSources} />;
+  return options.demoMode === false ? (
+    <CandidateStory
+      flowerId={selection.flowerId}
+      observationId={selection.observationId}
+      width={width}
+      height={height}
+      data={data}
+      showSources={options.showSources}
+    />
+  ) : (
+    <FlowerStory flowerId={flowerId} width={width} height={height} showSources={options.showSources} />
+  );
 };

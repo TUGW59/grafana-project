@@ -10,15 +10,26 @@ class TestSocket {
   onerror: (() => void) | null = null;
   onclose: (() => void) | null = null;
   closed = false;
-  constructor(readonly url: string) { TestSocket.sockets.push(this); }
-  close() { this.closed = true; }
-  emit(value: unknown) { this.onmessage?.({ data: JSON.stringify(value) }); }
+  constructor(readonly url: string) {
+    TestSocket.sockets.push(this);
+  }
+  close() {
+    this.closed = true;
+  }
+  emit(value: unknown) {
+    this.onmessage?.({ data: JSON.stringify(value) });
+  }
 }
 
 describe('Observation Replay lifecycle', () => {
   const original = global.WebSocket;
-  beforeEach(() => { TestSocket.sockets = []; global.WebSocket = TestSocket as unknown as typeof WebSocket; });
-  afterEach(() => { global.WebSocket = original; });
+  beforeEach(() => {
+    TestSocket.sockets = [];
+    global.WebSocket = TestSocket as unknown as typeof WebSocket;
+  });
+  afterEach(() => {
+    global.WebSocket = original;
+  });
 
   it('pauses, resumes at the accepted offset, completes and resets', () => {
     const select = jest.fn();

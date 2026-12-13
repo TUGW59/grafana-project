@@ -10,8 +10,17 @@ describe('Explorer presentation', () => {
   });
   it('retains comma-containing values and removes duplicates', () => {
     const value = 'Temperate Forests, Woodlands & Scrub';
-    expect(explorerFilterOptions([{ value, label: value }, { value, label: 'duplicate' }], value)).toEqual([
-      { value: '__all__', label: 'All' }, { value, label: value },
+    expect(
+      explorerFilterOptions(
+        [
+          { value, label: value },
+          { value, label: 'duplicate' },
+        ],
+        value
+      )
+    ).toEqual([
+      { value: '__all__', label: 'All' },
+      { value, label: value },
     ]);
   });
   it('does not silently reset an unavailable value', () => {

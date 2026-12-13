@@ -15,7 +15,14 @@ interface Props {
   hideTimeline?: boolean;
 }
 
-export const FlowerHero = ({ species, observation, twoColumns, detailPhoto = false, referencePhoto, hideTimeline = false }: Props) => {
+export const FlowerHero = ({
+  species,
+  observation,
+  twoColumns,
+  detailPhoto = false,
+  referencePhoto,
+  hideTimeline = false,
+}: Props) => {
   const styles = useStyles2(getStyles);
   // Aday modunda daha büyük aynı fotoğrafı dene. Demo davranışı değişmez.
   const [failedPhoto, setFailedPhoto] = useState<{ key: string; urls: string[] }>({ key: '', urls: [] });
@@ -23,34 +30,41 @@ export const FlowerHero = ({ species, observation, twoColumns, detailPhoto = fal
   const photoKey = `${original}:${detailPhoto}`;
   const failedUrls = failedPhoto.key === photoKey ? failedPhoto.urls : [];
   const variants = detailPhoto ? observationPhotoVariants(original, true) : original ? [original] : [];
-  const photoUrl = variants.find(candidate => !failedUrls.includes(candidate));
+  const photoUrl = variants.find((candidate) => !failedUrls.includes(candidate));
 
   return (
     <section className={cx(styles.hero, twoColumns && styles.twoColumns)}>
-      {referencePhoto ?? <figure className={styles.figure}>
-        {photoUrl ? (
-          <>
-            <img
-              className={styles.photo}
-              src={photoUrl}
-              alt={species.commonName}
-              referrerPolicy="no-referrer"
-              style={detailPhoto ? { objectFit: 'contain' } : undefined}
-              onError={() => setFailedPhoto(old => ({ key: photoKey, urls: [...(old.key === photoKey ? old.urls : []), photoUrl] }))}
-            />
-            <figcaption className={styles.caption}>
-              {observation?.photoAttribution} ·{' '}
-              <a href={observation?.sourceUrl} target="_blank" rel="noreferrer">
-                iNaturalist
-              </a>
-            </figcaption>
-          </>
-        ) : (
-          <div className={styles.placeholder} data-testid="photo-placeholder">
-            ✿
-          </div>
-        )}
-      </figure>}
+      {referencePhoto ?? (
+        <figure className={styles.figure}>
+          {photoUrl ? (
+            <>
+              <img
+                className={styles.photo}
+                src={photoUrl}
+                alt={species.commonName}
+                referrerPolicy="no-referrer"
+                style={detailPhoto ? { objectFit: 'contain' } : undefined}
+                onError={() =>
+                  setFailedPhoto((old) => ({
+                    key: photoKey,
+                    urls: [...(old.key === photoKey ? old.urls : []), photoUrl],
+                  }))
+                }
+              />
+              <figcaption className={styles.caption}>
+                {observation?.photoAttribution} ·{' '}
+                <a href={observation?.sourceUrl} target="_blank" rel="noreferrer">
+                  iNaturalist
+                </a>
+              </figcaption>
+            </>
+          ) : (
+            <div className={styles.placeholder} data-testid="photo-placeholder">
+              ✿
+            </div>
+          )}
+        </figure>
+      )}
       <div className={styles.identity}>
         <h2 className={styles.commonName}>{species.commonName}</h2>
         <p className={styles.scientificName} data-testid="scientific-name">

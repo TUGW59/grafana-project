@@ -18,10 +18,12 @@ export function LiveObservations({ apiPort }: { apiPort: number }) {
     let watchdog: ReturnType<typeof setTimeout>;
     let disposed = false;
     let delay = 2000;
-    const offline = () => setFeed(previous => ({ ...previous, status: 'offline' }));
+    const offline = () => setFeed((previous) => ({ ...previous, status: 'offline' }));
     const connect = () => {
-      if (disposed || !url) { return; }
-      setFeed(previous => ({ ...previous, status: 'connecting' }));
+      if (disposed || !url) {
+        return;
+      }
+      setFeed((previous) => ({ ...previous, status: 'connecting' }));
       socket = new WebSocket(url);
       const current = socket;
       const waitForStatus = () => {
@@ -30,28 +32,46 @@ export function LiveObservations({ apiPort }: { apiPort: number }) {
       };
       waitForStatus();
       current.onmessage = ({ data }) => {
-        if (disposed || socket !== current || typeof data !== 'string' || data.length > 24_000) { return; }
+        if (disposed || socket !== current || typeof data !== 'string' || data.length > 24_000) {
+          return;
+        }
         try {
           const message = JSON.parse(data);
-          if (message?.type !== 'live-status' || message.provider !== 'iNaturalist'
-            || !['connecting', 'live', 'stale'].includes(message.status)
-            || !Number.isSafeInteger(message.total) || message.total < 0
-            || (message.lastSuccessfulFetch !== null && (typeof message.lastSuccessfulFetch !== 'string' || !Number.isFinite(Date.parse(message.lastSuccessfulFetch))))) { return; }
+          if (
+            message?.type !== 'live-status' ||
+            message.provider !== 'iNaturalist' ||
+            !['connecting', 'live', 'stale'].includes(message.status) ||
+            !Number.isSafeInteger(message.total) ||
+            message.total < 0 ||
+            (message.lastSuccessfulFetch !== null &&
+              (typeof message.lastSuccessfulFetch !== 'string' ||
+                !Number.isFinite(Date.parse(message.lastSuccessfulFetch))))
+          ) {
+            return;
+          }
           setFeed({ status: message.status, total: message.total, lastSuccessfulFetch: message.lastSuccessfulFetch });
           delay = 2000;
           waitForStatus();
-        } catch { current.close(); }
+        } catch {
+          current.close();
+        }
       };
       current.onerror = () => current.close();
       current.onclose = () => {
-        if (disposed) { return; }
+        if (disposed) {
+          return;
+        }
         clearTimeout(watchdog);
         offline();
         retry = setTimeout(connect, delay);
         delay = Math.min(30_000, delay * 2);
       };
     };
-    if (url) { connect(); } else { offline(); }
+    if (url) {
+      connect();
+    } else {
+      offline();
+    }
     return () => {
       disposed = true;
       clearTimeout(retry);
@@ -60,10 +80,19 @@ export function LiveObservations({ apiPort }: { apiPort: number }) {
     };
   }, [apiPort]);
 
-  return <section aria-label="Live observations">
-    <h2>Live iNaturalist activity</h2>
-    <p role="status">{feed.status} · {feed.total} new or updated public observations since the provider baseline</p>
-    {feed.lastSuccessfulFetch && <p>Last successful poll <time dateTime={feed.lastSuccessfulFetch}>{new Date(feed.lastSuccessfulFetch).toLocaleString()}</time></p>}
-    <p>Activity covers eligible iNaturalist observations for atlas species.</p>
-  </section>;
+  return (
+    <section aria-label="Live observations">
+      <h2>Live iNaturalist activity</h2>
+      <p role="status">
+        {feed.status} · {feed.total} new or updated public observations since the provider baseline
+      </p>
+      {feed.lastSuccessfulFetch && (
+        <p>
+          Last successful poll{' '}
+          <time dateTime={feed.lastSuccessfulFetch}>{new Date(feed.lastSuccessfulFetch).toLocaleString()}</time>
+        </p>
+      )}
+      <p>Activity covers eligible iNaturalist observations for atlas species.</p>
+    </section>
+  );
 }

@@ -22,15 +22,15 @@ describe('Observation replay protocol', () => {
     expect(replayUrl('localhost:3400', ids, 3)).toBeUndefined();
   });
   it('accepts only the next matching observation', () => {
-    const event = JSON.stringify({ type:'observation', id:'inat-2', sequence:2, total:2 });
-    expect(readReplay(event, ids, ['inat-1'])).toEqual({type:'observation',id:'inat-2'});
+    const event = JSON.stringify({ type: 'observation', id: 'inat-2', sequence: 2, total: 2 });
+    expect(readReplay(event, ids, ['inat-1'])).toEqual({ type: 'observation', id: 'inat-2' });
     expect(readReplay(event, ids, [])).toBeUndefined();
     expect(readReplay(event, ids, ['inat-2'])).toBeUndefined();
   });
   it('requires every observation before completion', () => {
-    const event = JSON.stringify({type:'complete',total:2});
+    const event = JSON.stringify({ type: 'complete', total: 2 });
     expect(readReplay(event, ids, ['inat-1'])).toBeUndefined();
-    expect(readReplay(event, ids, ids)).toEqual({type:'complete'});
+    expect(readReplay(event, ids, ids)).toEqual({ type: 'complete' });
     expect(readReplay('not JSON', ids, [])).toBeUndefined();
   });
 });
