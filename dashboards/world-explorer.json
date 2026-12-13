@@ -1,6 +1,6 @@
 {
   "uid": "bloomatlas-world-preview",
-  "title": "BloomAtlas · World Explorer (Local candidate)",
+  "title": "BloomAtlas · World Explorer",
   "schemaVersion": 42,
   "version": 1,
   "tags": [
@@ -98,7 +98,7 @@
     {
       "id": 1,
       "type": "tugcetopuz-bloomatlasworld-panel",
-      "title": "BloomAtlas · Local candidate",
+      "title": "BloomAtlas · World Explorer",
       "gridPos": {
         "x": 0,
         "y": 0,
