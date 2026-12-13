@@ -66,6 +66,16 @@ Stop with `Ctrl+C`, then `docker compose down`. Ports 3400 (Grafana) and 18183 (
 
 The data package is in `data/release/` (38 species, 536 observations). To use another package, set `BLOOMATLAS_DATASET_DIR` to its absolute path. Set `BLOOMATLAS_LIVE=1` before startup for the optional live iNaturalist activity feed.
 
+## Optional Superset bonus (separate stack)
+
+On Ubuntu/WSL2 with Docker Compose, Python 3 and internet access, run from the extracted project root:
+
+```bash
+bash start-superset.sh
+```
+
+The first build downloads and compiles Apache Superset 4.1.2 with our custom chart in Docker. It automatically verifies and imports the bundled release data, creates local credentials, and saves the chart. The script prints the chart URL and where to read the generated admin password. Allow adequate Docker memory for the frontend build. If port 8088 is already in use, run `BLOOMATLAS_SUPERSET_PORT=8089 bash start-superset.sh`. Stop with the same port setting and `bash start-superset.sh stop`. No old private data or host Node/npm installation is required. See [Superset setup](superset/README.md).
+
 ---
 
 ## How to use

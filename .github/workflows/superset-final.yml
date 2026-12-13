@@ -1,0 +1,25 @@
+name: Superset final smoke
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'superset/**'
+      - 'start-superset.sh'
+      - 'data/release/**'
+      - 'scripts/etl/audit_dataset.py'
+      - '.github/workflows/superset-final.yml'
+jobs:
+  clean-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate shell syntax
+        run: bash -n start-superset.sh superset/start.sh superset/build-frontend.sh
+      - name: Build and verify isolated final installation
+        run: bash start-superset.sh
+      - name: Confirm restart is idempotent
+        run: bash start-superset.sh
+      - name: Stop without removing volumes
+        if: always()
+        run: bash start-superset.sh stop
