@@ -6,6 +6,8 @@ BloomAtlas is a source-linked flora exploration platform developed for the Grafa
 
 **Final submitted release:** **38 species · 536 real observations · 38 name-origin records · 76 gallery records**
 
+**Demo video:** https://youtu.be/bzDHOick288
+
 [Quick start](#quick-start) · [Project structure](#project-structure) · [Feature evidence](#feature-evidence-with-screenshots) · [Architecture](#architecture) · [Data and licensing](#data-and-licensing) · [Bonus evidence](#bonus-evidence) · [Tests and verification](#tests-and-verification)
 
 ---
@@ -540,7 +542,7 @@ Traditional-use notes are documentary content, **not medical advice**.
 | AI / explainable retrieval | Bloom Oracle + explanation blocks |
 | WebSocket | Historical Replay in World Explorer |
 | Additional analytics track | Superset Seasonal Observation Atlas |
-| Git / CI / delivery | PRs, workflows, reproducible ZIP structure |
+| Git / CI / delivery | PRs, workflows, reproducible ZIP structure | YouTube demo | [youtu.be/bzDHOick288](https://youtu.be/bzDHOick288) |
 
 ---
 
