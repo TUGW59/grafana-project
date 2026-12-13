@@ -41,7 +41,7 @@ export function CandidateStory({ data, flowerId, observationId, width, height, s
   const photoSource = str(row?.photoSourceUrl);
   // Aday modunda mock içerik veya gözlem ayından fenoloji üretimi yok.
   return <div style={{ width, height, overflow: 'auto', padding: 20, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16 }}>
-    <nav style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 }}><a href={returnUrl} onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); window.location.assign(returnUrl); } }}>← Back to World Explorer</a><strong>Flower Story · DATASET · SOURCE & LICENSE INFORMATION</strong></nav>
+    <nav style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 }}><a href={returnUrl} onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); window.location.assign(returnUrl); } }}>← Back to World Explorer</a><strong>Flower Story</strong></nav>
     {loading ? <p role="status">Loading observations…</p> : failed || !ready ? <p role="alert">Candidate datasource unavailable.</p> : !species ? <p role="alert">This flower could not be found.</p> : <>
       <FlowerHero key={species.id + ':' + (observation?.id ?? '')} species={species} observation={observation} twoColumns={layout !== 'narrow'} detailPhoto hideTimeline referencePhoto={gallery.length ? <SpeciesGallery key={species.id} rows={gallery} /> : undefined} />
       <section aria-label="Name origin" style={{ border: '1px solid #839384', borderRadius: 8, padding: 16 }}>
