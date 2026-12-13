@@ -12,7 +12,7 @@ bash start-superset.sh
 
 The separate final Compose stack builds the pinned frontend in Docker, imports the bundled manifest-validated data, generates persistent private credentials, and creates the saved custom chart. No external Superset checkout or host Node/npm is needed. The script checks HTTP health, SQL observation count, source hash and the saved chart ID, then prints the chart URL and password-file command. The first frontend build is resource-intensive (Node heap 4500 MB); allocate adequate Docker RAM and disk. Use `BLOOMATLAS_SUPERSET_PORT=8089` if 8088 is occupied. Use `bash start-superset.sh status` or `bash start-superset.sh stop` with the same port setting. New manifest hashes use distinct Compose projects and private state directories; old staging volumes are not reused or removed.
 
-The final runtime must show the bundled 536 recorded observations, student attribution, species and family filters, percentages and no-data behavior. The historical checks below refer to older private snapshots and are not a final runtime acceptance result.
+**Final clean-install acceptance (13 December 2026):** [GitHub Actions job](https://github.com/TUGW59/grafana-project/actions/runs/49104869308/job/151051062348) passed on commit `af566d6`: Docker frontend build, 536 observations in 322 aggregate groups, SQL source SHA-256 match, automatic saved chart, Chromium rendering with student attribution, and a second successful start with the same chart ID. Interactive species/family filters, percentage display and tooltips were not separately exercised by this final browser smoke test. The historical checks below concern older private snapshots.
 
 ## Legacy local setup (historical staging)
 
