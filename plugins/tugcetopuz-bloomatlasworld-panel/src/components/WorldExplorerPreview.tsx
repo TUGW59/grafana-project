@@ -118,7 +118,7 @@ export function WorldExplorerPreview({ data, width, height, filters, showInsight
     locationService.partial({[`var-${name}`]:value},true);
   };
   return <div className={s.root} style={{width,height}}>
-    <header className={s.head}><div><p style={{margin:0,fontSize:11,letterSpacing:2}}>BLOOMATLAS · FIELD JOURNAL</p><h1 className={s.title}>World Explorer</h1><small>Discover sourced flora observations · Developed by Tuğçe Topuz</small></div><span className={s.badge}>LOCAL CANDIDATE · NOT PUBLICATION APPROVED</span></header>
+    <header className={s.head}><div><p style={{margin:0,fontSize:11,letterSpacing:2}}>BLOOMATLAS · FIELD JOURNAL</p><h1 className={s.title}>World Explorer</h1><small>Discover sourced flora observations · Developed by Tuğçe Topuz</small></div><span className={s.badge}>DATASET · SOURCE & LICENSE INFORMATION</span></header>
     <section className={s.card} aria-label="Observation filters">
       <div className={s.filters}>{names.map((name, i) => {
         const value = filters[name] || '__all__';
