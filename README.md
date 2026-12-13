@@ -104,7 +104,7 @@ Notes:
 
 - Observation dates are not used as flowering evidence.
 - Traditional uses are shown as they were recorded in the sources. Nothing in BloomAtlas is medical advice.
-- All observations and photos are CC0 or CC BY and all gallery images are CC BY, CC BY-SA or CC0. We share them with their credit and licence, as these licences allow. The "candidate" labels in the panels come from our internal content review.
+- All observations and photos are CC0 or CC BY and all gallery images are CC BY, CC BY-SA or CC0. We share them with their credit and licence, as these licences allow. Internal candidate status fields remain for compatibility with the validation contract; the approved release is documented below.
 - Release record, licence checks and approval: [docs/data-release.md](docs/data-release.md)
 
 ---
@@ -119,8 +119,8 @@ Notes:
 | AI | Bloom Oracle: weighted nearest-neighbor similarity over family, growth form, climate and native regions, with an explanation for every result and a benchmark against a simple baseline | `plugins/samirapordugan-bloomatlasstory-panel/src/utils/bloomOracle.ts`, `oracleBenchmark.ts`, `docs/ai-evaluation.md` |
 | WebSocket | **Historical Replay** streams recorded observations directly from the Deno API to World Explorer. The instructor confirmed this is sufficient for the WebSocket bonus. The opt-in iNaturalist Live feed is additional evidence for the same criterion. Count the bonus once. | `api/src/replay.ts`, `api/src/live.ts`, World Explorer |
 | Custom Data Source | BloomAtlas Data supplies typed Grafana queries over the signed-in proxy. This is a separate bonus. A Data Source hop is optional for WebSocket eligibility. | `plugins/tugcetopuz-bloomatlasdata-datasource` |
-| Superset custom chart | A separate local 4.1.2 stack registers the BloomAtlas Seasonal Observation Atlas with Tuğçe's name, continent × observation-month counts, filters, tooltips and a colour scale. The staging chart rendered 538 observations and filtered Vitex to 4; chart ID 2 reopened and private dashboard ID 2 rendered. Observation month is not flowering evidence. | [Superset setup and acceptance](superset/README.md), `superset/seasonal-atlas/` |
-| Tests | GitHub Actions checks both panels, BloomAtlas Data, the Deno API, shared contracts, ETL and Compose configuration. | `.github/workflows/ci.yml` |
+| Superset custom chart | A separate local 4.1.2 stack registers the BloomAtlas Seasonal Observation Atlas with Tuğçe's name, continent × observation-month counts, filters, tooltips and a colour scale. A clean Docker installation rendered 536 observations and developer attribution in Chromium, verified the source SHA-256 and retained the saved chart on a second start. Earlier private staging additionally tested interactive species filtering. Observation month is not flowering evidence. | [Superset setup and acceptance](superset/README.md), `superset/seasonal-atlas/` |
+| Tests | GitHub Actions checks both panels, BloomAtlas Data, the Deno API, shared contracts, ETL, Compose configuration and a separate Superset clean install with Chromium. | `.github/workflows/ci.yml`, `.github/workflows/superset-final.yml` |
 | GitHub | Public repository with pull requests | https://github.com/TUGW59/grafana-project |
 | Documentation | This README | `README.md` |
 | Good code | TypeScript types, separate adapters, components and utils, shared contracts, lint and typecheck in CI | whole repository |

@@ -1,30 +1,38 @@
 # Demo and final delivery checklist
 
-## Demo script (about 2 minutes)
+## Final release (13 December 2026)
 
-1. State that BloomAtlas has two Grafana panel plugins. The established release candidate has 449 observations/30 species; a separate private staging candidate has 538 observations/38 species. Neither is approved for public redistribution.
+The bundled, approved dataset contains 38 species, 536 observations, 38 name-origin records and 76 gallery records. See [data release record](data-release.md) for the approval and hash. Earlier 449- and 538-observation staging packages are historical, not the submitted dataset.
 
-For a local 538 staging demo, use isolated Grafana `http://127.0.0.1:3608` and Superset `http://127.0.0.1:8088/explore/?datasource_type=table&datasource_id=2`. Show World 538/38, Türkiye 55/11, a Vitex Story transition, then the seasonal chart 538 total and Vitex filter 4. Disclose that Story-to-World country return and new Story botanical/cultural sections await Samira review. The 449 baseline and rights gate remain separate.
+## Run from the extracted ZIP
 
-The final revised 38/538 gallery/name-origin package is a separate private candidate. Its four gallery image replacements, two clarified rank-2 credits and all 20 targeted name-origin revisions have source evidence; no name-origin research item remains open. Rosa and Iris credit wording still differs from damaged or abbreviated raw Commons metadata, so rights review remains HOLD. Use the earlier accepted 538 snapshot for the visual demo until the final manifest receives its bound rights packet and focused acceptance. The private rights decision session has 240 human rows covering 1190 PENDING claims; CATS and public scope require separate decisions.
-2. World Explorer: choose a continent, biome, month and species. Show server query results and one marker or cluster; zoom, select an observation, then show matching Trail, Stage, Insights and Compare. Reset filters.
-3. Replay: Play, Pause after an event, Resume from its offset, complete and Reset. Change a filter during play to confirm the old socket closes. Say “historical observation replay”, not “live observations”.
-4. Open the chosen Flower Story; show photo with attribution, reference gallery, source-linked name origin and regional flowering. Show Bloom Oracle's explanation and its limited benchmark. Return to World Explorer and verify selection/filter context.
-5. If already available, show the optional live iNaturalist status without waiting for a new event. Close with data coverage and the pending publication review.
-6. In the same recording, briefly show the BloomAtlas Data source name and the World observation count, Observation Match's feature explanation, then the separate Superset Seasonal Observation Atlas with Tuğçe Topuz's name and 538 recorded observations. Show the two panel developer names. Mention that Historical Replay is the WebSocket bonus once; the custom datasource and Superset custom chart are separate claims.
+Requirements: Docker Compose with a running Docker engine, internet for the first build, and Ubuntu/WSL2 with Python 3 for the optional Superset stack.
 
-Record the screen only after private photo/license review, or use an explicitly labeled synthetic fixture for a public recording. Do not expose the admin password, private package path, raw candidate JSON or developer console headers in a submitted video.
+- Grafana: run `docker compose up` from the project root. Open [World Explorer](http://localhost:3400/d/bloomatlas-world-preview) and [Flower Story](http://localhost:3400/d/bloomatlas-story-preview).
+- Superset: from the project root run `bash start-superset.sh`. Follow its printed chart URL and local password-file command. It builds the custom frontend and seeds the bundled release automatically. See [Superset setup](../superset/README.md) for alternative port and stop commands.
+- No private staging dataset, old Docker volume or external frontend checkout is required. Do not include private credentials in the submission.
 
-## Delivery gate
+## Demo script
 
-| Check | Status |
+1. Introduce the two Grafana panels and their developers, the 536 observations and 38 species.
+2. World Explorer: demonstrate filters, map selection, zoom, Trail, Insights and Compare.
+3. Replay: demonstrate Play, Pause, Resume and Reset. Explain that it streams historical observations via WebSocket, not live field observations.
+4. Flower Story: show photo attribution, gallery, sourced name origin, regional flowering, Bloom Oracle explanation and return navigation.
+5. Demonstrate BloomAtlas Data with Save & test. If available, explain the optional live feed as additional evidence for the same WebSocket bonus.
+6. Superset: open the saved Seasonal Observation Atlas, show 536 recorded observations and developer attribution. Demonstrate species/family filters, tooltips and percentage display if verified during the demo. Observation month is not flowering evidence.
+
+Do not expose local passwords, private staging paths or authorization headers in a recording.
+
+## Delivery checks
+
+| Check | Evidence |
 |---|---|
-| Source PRs for Custom Data Source, scale, Live and expanded curation | #16–#19 merged |
-| Expanded data and independent Compose install | 30 species and 449 observations validated; three plugins and two dashboards started |
-| Expanded Story navigation | 19 new species passed exact observation, origin, gallery, Oracle and filtered return in Chromium |
-| WebSocket bonus | Historical Replay qualifies per the instructor. README identifies the observations as recorded. Count Replay and optional Live under one bonus. |
-| Expanded live status | Provider polling and browser WebSocket passed; no new event arrived during the expanded acceptance window |
-| Local data evidence | 449 observation and 60 gallery metadata matches |
-| Rights and content decisions | HOLD — 1190 pending across observation/photo licences, galleries and Story drafts in the 538 candidate; 240 grouped human review rows prepared privately |
-| Story owner review for the expanded Oracle adapter and profiles | Pending |
-| CATS delivery, approved screenshots and submitted video | Pending applicable review and submission authorization |
+| Final data release | [Release record](data-release.md), 536 observations; two non-redistributable observations removed |
+| Grafana clean installation | Recorded in the release record; both dashboards and datasource validated |
+| Superset clean installation | [CI job](https://github.com/TUGW59/grafana-project/actions/runs/49104869308/job/151051062348): 536 observations, 322 groups, source hash, saved chart, Chromium rendering and repeated startup passed |
+| Superset interactive filters | Earlier private staging tests; final smoke verifies chart rendering but not every interactive control |
+| WebSocket | Historical Replay qualifies per instructor; count Replay and optional Live once |
+| Source ZIP | Archive the final main commit, including data/release, both panels, datasource, API, Superset source and setup files |
+| Demo video and CATS upload | Verify playable video and successful submission separately; not asserted by CI |
+
+Repository: https://github.com/TUGW59/grafana-project
