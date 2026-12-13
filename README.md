@@ -173,7 +173,7 @@ The credits are visible in the relevant header, footer and chart captures; not e
 
 ### Grafana — two provisioned dashboards
 
-The BloomAtlas folder contains separate Flower Story and World Explorer dashboard entries. The screenshot documents provisioning of both dashboard views; it is not itself evidence of plugin package registration. The remaining `local-candidate` tags are internal metadata; the approved academic dataset is defined by [the release record](docs/data-release.md).
+The BloomAtlas folder contains separate Flower Story and World Explorer dashboard entries. The screenshot documents provisioning of both dashboard views; it is not itself evidence of plugin package registration.
 
 ![Grafana BloomAtlas folder — Flower Story and World Explorer dashboards](docs/screenshots/grafana-dashboard-list.png)
 
@@ -537,10 +537,12 @@ Traditional-use notes are documentary content, **not medical advice**.
 | Datasource operations | custom datasource + API-backed query logic |
 | Panel operations | filters, insights, compare, country coverage, gallery switching, navigation |
 | Custom datasource | `tugcetopuz-bloomatlasdata-datasource` |
-| AI / explainable retrieval | Bloom Oracle + explanation blocks |
+| AI / explainable retrieval | Bloom Oracle: weighted k-nearest-neighbor search over botanical profiles, with a per-feature explanation for each match; method, benchmark and baselines in [docs/ai-evaluation.md](docs/ai-evaluation.md) |
 | WebSocket | Historical Replay in World Explorer |
 | Additional analytics track | Superset Seasonal Observation Atlas |
 | Git / CI / delivery | PRs, workflows, reproducible ZIP structure |
+| Tests | Unit tests for all three plugins, the API, the shared contracts and the ETL scripts, run in CI |
+| Documentation | This README with setup steps and feature screenshots |
 
 ---
 
@@ -562,6 +564,7 @@ The final project was validated through both **CI** and **local manual verificat
 | Superset | custom chart rendered 536 observations; SQL Lab returned 322 aggregate groups |
 | Superset species filter | `Rosa canina`: 25 recorded observations; local screenshot confirms the filtered heatmap |
 | Superset percentage display | Implemented; no final runtime screenshot supplied |
+| Unit tests | World Explorer 49, Flower Story 49, BloomAtlas Data 25, ETL 57, plus API and contract tests |
 
 ### CI evidence
 
@@ -623,6 +626,7 @@ BloomAtlas/
 - Observation dates do not automatically prove flowering dates.
 - Bloom Oracle and Observation Match are **similarity tools**, not species-identification systems.
 - The first Superset build is resource-intensive and may take time on slower systems.
+- The eight newest Türkiye species have name origins and photos but no botanical profile yet, so some Story sections show "No verified record available." and Bloom Oracle has no matches for them.
 
 ---
 

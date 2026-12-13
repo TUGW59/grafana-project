@@ -4,4 +4,6 @@ import { QueryEditor } from './components/QueryEditor';
 import { DataSource } from './datasource';
 import type { BloomAtlasDataSourceOptions, BloomAtlasQuery } from './types';
 
-export const plugin = new DataSourcePlugin<DataSource, BloomAtlasQuery, BloomAtlasDataSourceOptions>(DataSource).setConfigEditor(ConfigEditor).setQueryEditor(QueryEditor);
+export const plugin = new DataSourcePlugin<DataSource, BloomAtlasQuery, BloomAtlasDataSourceOptions>(DataSource)
+  .setConfigEditor(ConfigEditor)
+  .setQueryEditor(QueryEditor);

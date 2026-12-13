@@ -48,7 +48,7 @@ export function groupObservations<T extends ObservationForAnalysis>(rows: readon
     const sorted = [...items].sort((a, b) => a.id.localeCompare(b.id));
     const points = sorted.map(point);
     return {
-      id: JSON.stringify(sorted.map(o => o.id)),
+      id: JSON.stringify(sorted.map((o) => o.id)),
       items: sorted,
       x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
       y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
@@ -99,9 +99,9 @@ export function summarizeObservations(rows: readonly ObservationForAnalysis[]) {
   }
   return {
     total: rows.length,
-    species: new Set(rows.map(row => row.speciesId)).size,
-    countryKnown: rows.filter(row => !!row.country && !!row.continent).length,
-    biomeKnown: rows.filter(row => !!row.biome).length,
+    species: new Set(rows.map((row) => row.speciesId)).size,
+    countryKnown: rows.filter((row) => !!row.country && !!row.continent).length,
+    biomeKnown: rows.filter((row) => !!row.biome).length,
     months,
     unknownMonth,
     continents: Array.from(continents.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),

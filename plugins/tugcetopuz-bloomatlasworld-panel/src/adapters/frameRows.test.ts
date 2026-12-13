@@ -3,14 +3,16 @@ import { finiteNum, frameRows, str } from './frameRows';
 
 describe('Grafana DataFrame adapter', () => {
   const data = {
-    series: [{
-      refId: 'A',
-      length: 2,
-      fields: [
-        { name: 'speciesId', values: ['rosa-canina', 'iris-germanica'] },
-        { name: 'latitude', values: [52.2, 39.9] },
-      ],
-    }],
+    series: [
+      {
+        refId: 'A',
+        length: 2,
+        fields: [
+          { name: 'speciesId', values: ['rosa-canina', 'iris-germanica'] },
+          { name: 'latitude', values: [52.2, 39.9] },
+        ],
+      },
+    ],
   } as unknown as PanelData;
 
   it('DataFrame kayıtlarını satırlara çevirir', () => {

@@ -4,7 +4,24 @@ import type { PreviewObservation } from '../adapters/previewRows';
 import { ObservationMap } from './ObservationMap';
 import { mapSpeciesColor } from '../utils/mapPresentation';
 
-const rose: PreviewObservation = { id: 'a', speciesId: 'rosa-canina', latitude: 46, longitude: 1, country: 'France', continent: 'Europe', biome: 'Forest', observedAt: '2026-11-01', photoUrl: '', photoLicense: 'CC0', photoAttribution: '', observer: '', observationLicense: 'CC0', sourceUrl: '', photoSourceUrl: '', ecoregion: '' };
+const rose: PreviewObservation = {
+  id: 'a',
+  speciesId: 'rosa-canina',
+  latitude: 46,
+  longitude: 1,
+  country: 'France',
+  continent: 'Europe',
+  biome: 'Forest',
+  observedAt: '2026-11-01',
+  photoUrl: '',
+  photoLicense: 'CC0',
+  photoAttribution: '',
+  observer: '',
+  observationLicense: 'CC0',
+  sourceUrl: '',
+  photoSourceUrl: '',
+  ecoregion: '',
+};
 const tulip = { ...rose, id: 'b', speciesId: 'tulipa-gesneriana' };
 const lotus = { ...rose, id: 'c', speciesId: 'lotus-nucifera', longitude: 110 };
 const scientific = (id: string) => id;
@@ -29,7 +46,9 @@ describe('Observation map interactions', () => {
     expect(select).toHaveBeenCalledWith('b');
     view.rerender(<ObservationMap {...props} selectedId="b" onSelect={select} />);
     expect(within(panel).getByRole('button', { name: /tulipa-gesneriana/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(screen.getByLabelText('Selected map observation')).getByText('tulipa-gesneriana')).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Selected map observation')).getByText('tulipa-gesneriana')
+    ).toBeInTheDocument();
     fireEvent.click(within(panel).getByRole('button', { name: 'Close cluster' }));
     expect(screen.queryByRole('region', { name: 'Cluster observations' })).not.toBeInTheDocument();
   });

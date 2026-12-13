@@ -4,9 +4,7 @@
   "schemaVersion": 42,
   "version": 1,
   "tags": [
-    "bloomatlas",
-    "local-candidate",
-    "not-publication-approved"
+    "bloomatlas"
   ],
   "time": {
     "from": "now-6h",

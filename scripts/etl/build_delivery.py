@@ -123,7 +123,7 @@ def build(args):
                     if args.scope == 'source_only' else
                     f'Data included for {args.scope}. Use the dataset directory with source/docker-compose.yaml. '
                     'Keep the bundled attribution with the data.')
-            add('DELIVERY.md', (note+'\n\nBuild instructions: source/README.md. Evidence: source/docs/bonus-evidence.md.\n').encode())
+            add('DELIVERY.md', (note+'\n\nBuild instructions: source/README.md. Evidence: source/README.md.\n').encode())
             bundle.writestr('BUNDLE-MANIFEST.json', json.dumps(manifest, indent=2, sort_keys=True)+'\n')
         os.chmod(zip_path, 0o600)
         os.link(zip_path, args.out)
