@@ -15,9 +15,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Validate shell syntax
-        run: bash -n start-superset.sh superset/start.sh superset/build-frontend.sh
+        run: |
+          for file in start-superset.sh superset/start.sh superset/build-frontend.sh; do
+            bash -n "$file"
+          done
       - name: Build and verify isolated final installation
-        run: bash start-superset.sh
+        run: bash start-superset.sh | tee "$RUNNER_TEMP/bloomatlas-superset.log"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bloomatlas-browser" --no-save --package-lock=false playwright@1.51.1
+          "$RUNNER_TEMP/bloomatlas-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify the saved custom chart renders in Chromium
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/bloomatlas-browser/node_modules"
+          node superset/smoke-final.cjs "$RUNNER_TEMP/bloomatlas-superset.log"
       - name: Confirm restart is idempotent
         run: bash start-superset.sh
       - name: Stop without removing volumes
