@@ -1,0 +1,22 @@
+# Build the pinned upstream frontend with the BloomAtlas chart registered.
+FROM node:18.19.1-bookworm AS frontend
+RUN apt-get update && apt-get install -y --no-install-recommends git python3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install --global npm@10.2.4 --no-audit --no-fund
+RUN git clone --depth 1 --branch 4.1.2 https://github.com/apache/superset.git /opt/superset
+COPY build-frontend.sh register.py /opt/bloomatlas/
+COPY seasonal-atlas /opt/bloomatlas/seasonal-atlas
+ARG BLOOMATLAS_BUILD_HEAP_MB=4500
+RUN BLOOMATLAS_BUILD_HEAP_MB=$BLOOMATLAS_BUILD_HEAP_MB bash /opt/bloomatlas/build-frontend.sh /opt/superset
+
+FROM python:3.10-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends g++ \
+    && rm -rf /var/lib/apt/lists/*
+COPY constraints-4.1.2.txt /opt/bloomatlas/constraints.txt
+RUN python -m pip install -c /opt/bloomatlas/constraints.txt \
+    apache-superset==4.1.2 psycopg2-binary==2.9.10 gunicorn==22.0.0 \
+    && rm -rf /usr/local/lib/python3.10/site-packages/superset/static/assets
+COPY --from=frontend /opt/superset/superset/static/assets /usr/local/lib/python3.10/site-packages/superset/static/assets
+COPY start.sh superset_config.py /opt/bloomatlas/
+RUN test -s /usr/local/lib/python3.10/site-packages/superset/static/assets/manifest.json
+ENTRYPOINT ["/bin/bash", "/opt/bloomatlas/start.sh"]

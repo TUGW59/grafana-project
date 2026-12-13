@@ -1,0 +1,41 @@
+name: Superset final smoke
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'superset/**'
+      - 'start-superset.sh'
+      - 'data/release/**'
+      - 'scripts/etl/audit_dataset.py'
+      - '.github/workflows/superset-final.yml'
+jobs:
+  clean-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate shell syntax
+        run: |
+          for file in start-superset.sh superset/start.sh superset/build-frontend.sh; do
+            bash -n "$file"
+          done
+      - name: Build and verify isolated final installation
+        run: |
+          set -o pipefail
+          bash start-superset.sh | tee "$RUNNER_TEMP/bloomatlas-superset.log"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bloomatlas-browser" --no-save --package-lock=false playwright@1.51.1
+          "$RUNNER_TEMP/bloomatlas-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify the saved custom chart renders in Chromium
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/bloomatlas-browser/node_modules"
+          node superset/smoke-final.cjs "$RUNNER_TEMP/bloomatlas-superset.log"
+      - name: Confirm restart is idempotent
+        run: bash start-superset.sh
+      - name: Stop without removing volumes
+        if: always()
+        run: bash start-superset.sh stop

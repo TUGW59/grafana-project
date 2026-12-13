@@ -2,7 +2,19 @@
 
 This custom Superset chart groups observations by continent and calendar month. Superset queries a dedicated PostgreSQL dataset, with species and family filters applied before aggregation. Percentages use the filtered total within each continent. Unknown geography and month have their own categories, while a count of zero describes the current snapshot. The chart names the snapshot version and student developer.
 
-## Local setup
+## Final delivery setup (bundled release)
+
+From the repository or extracted ZIP root on Ubuntu/WSL2, with Docker Compose, Python 3 and internet access:
+
+```bash
+bash start-superset.sh
+```
+
+The separate final Compose stack builds the pinned frontend in Docker, imports the bundled manifest-validated data, generates persistent private credentials, and creates the saved custom chart. No external Superset checkout or host Node/npm is needed. The script checks HTTP health, SQL observation count, source hash and the saved chart ID, then prints the chart URL and password-file command. The first frontend build is resource-intensive (Node heap 4500 MB); allocate adequate Docker RAM and disk. Use `BLOOMATLAS_SUPERSET_PORT=8089` if 8088 is occupied. Use `bash start-superset.sh status` or `bash start-superset.sh stop` with the same port setting. New manifest hashes use distinct Compose projects and private state directories; old staging volumes are not reused or removed.
+
+The final runtime must show the bundled 536 recorded observations, student attribution, species and family filters, percentages and no-data behavior. The historical checks below refer to older private snapshots and are not a final runtime acceptance result.
+
+## Legacy local setup (historical staging)
 
 1. Check out Apache Superset tag `4.1.2` in a dedicated directory. Use Node `18.19.1` and npm `10.2.4`. Run `bash superset/build-frontend.sh /absolute/path/to/superset-checkout` from the BloomAtlas repository.
 2. Run `python3 superset/export_analytics.py --dataset /path/to/local/package --out /private/path/seasonal.csv`. The exporter checks the package hashes and writes grouped counts. Keep the CSV local while distribution is HOLD.

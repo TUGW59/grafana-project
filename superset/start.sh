@@ -34,5 +34,30 @@ with app.app_context():
         db.session.add(dataset)
         dataset.fetch_metadata()
         db.session.commit()
+    if environ.get('BLOOMATLAS_AUTO_CHART') == '1':
+        import json
+        from superset.models.slice import Slice
+        name = 'BloomAtlas Seasonal Observation Atlas'
+        viz = 'bloomatlas-seasonal-atlas'
+        chart = db.session.query(Slice).filter_by(
+            datasource_id=dataset.id, datasource_type='table', slice_name=name
+        ).one_or_none()
+        if chart is None:
+            chart = Slice(
+                slice_name=name, datasource_id=dataset.id,
+                datasource_type='table', datasource_name=dataset.table_name,
+                viz_type=viz, owners=[admin],
+                description='Recorded observations by continent and observation month. Developed by Tuğçe Topuz.',
+                params=json.dumps(dict(
+                    datasource=f'{dataset.id}__table', viz_type=viz,
+                    time_range='No filter', adhoc_filters=[], display_percent=False,
+                    row_limit=1000,
+                )),
+            )
+            db.session.add(chart)
+            db.session.commit()
+        elif chart.viz_type != viz:
+            raise RuntimeError('Existing chart has unexpected visualization type')
+        print(f'BloomAtlas chart: /explore/?slice_id={chart.id}', flush=True)
 PY
 exec gunicorn --bind 0.0.0.0:8088 --workers 1 --threads 4 --timeout 120 'superset.app:create_app()'
